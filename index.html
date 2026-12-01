@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d10">
+<meta name="description" content="《三角洲行动》离线攻略助手：干员图鉴、武器库、地图攻略、模式玩法、改枪配装模拟与智能问答。">
+<title>《三角洲行动》攻略助手 · 烽火地带 / 全面战场</title>
+<style>
+/* ==========================================================================
+   《三角洲行动》攻略助手 — 视觉系统
+   暗色战术风 / 琥珀强调色 / 纯离线、无外部资源
+   ========================================================================== */
+:root {
+  --bg: #0a0d10;
+  --bg-2: #0e1217;
+  --panel: #141a21;
+  --panel-2: #1a212a;
+  --panel-3: #202933;
+  --line: #26303b;
+  --line-soft: #1d242d;
+  --text: #e9eef4;
+  --text-2: #b5c0cc;
+  --muted: #7f8b99;
+  --muted-2: #5c6774;
+  --amber: #f0a22e;
+  --amber-2: #ffc04d;
+  --amber-dim: rgba(240, 162, 46, .12);
+  --red: #ef5f43;
+  --green: #4ec98b;
+  --cyan: #48b7d8;
+  --violet: #9a8cf0;
+  --role-assault: #ff6b4a;
+  --role-support: #4ec98b;
+  --role-engineer: #f0a22e;
+  --role-recon: #48b7d8;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 18px 40px -18px rgba(0, 0, 0, .8);
+  --font: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(1100px 520px at 12% -10%, rgba(240, 162, 46, .10), transparent 65%),
+    radial-gradient(900px 500px at 100% 0%, rgba(72, 183, 216, .08), transparent 60%),
+    linear-gradient(rgba(255, 255, 255, .022) 1px, transparent 1px) 0 0 / 100% 3px,
+    linear-gradient(90deg, rgba(255, 255, 255, .016) 1px, transparent 1px) 0 0 / 3px 100%;
+}
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: var(--amber); text-decoration: none; }
+::selection { background: rgba(240, 162, 46, .3); }
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #2a333d; border-radius: 6px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: #3a4652; }
+
+/* ============================== 布局 ============================== */
+.app {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* ---------------- 侧边栏 ---------------- */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #10151b, #0b0f13 70%);
+  border-right: 1px solid var(--line-soft);
+  padding: 18px 14px 14px;
+  overflow: hidden;
+}
+.brand { display: flex; align-items: center; gap: 11px; padding: 2px 6px 18px; }
+.brand-mark {
+  width: 40px; height: 40px; flex: 0 0 40px;
+  display: grid; place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(145deg, #f0a22e, #c9761a);
+  color: #1a1206;
+  font-weight: 900;
+  font-size: 19px;
+  letter-spacing: -.5px;
+  box-shadow: 0 6px 18px -6px rgba(240, 162, 46, .8);
+  position: relative;
+}
+.brand-mark::after {
+  content: "";
+  position: absolute; inset: 3px;
+  border: 1px solid rgba(20, 12, 0, .35);
+  border-radius: 8px;
+}
+.brand-text b { display: block; font-size: 15px; letter-spacing: .5px; }
+.brand-text span { display: block; font-size: 11px; color: var(--muted); letter-spacing: 1.6px; text-transform: uppercase; }
+
+.nav { flex: 1; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+.nav-group-title {
+  font-size: 10.5px; letter-spacing: 2px; color: var(--muted-2);
+  text-transform: uppercase; padding: 14px 10px 7px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; text-align: left;
+  padding: 9px 11px; margin-bottom: 2px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  border: 1px solid transparent;
+  transition: background .16s, color .16s, border-color .16s, transform .16s;
+  position: relative;
+}
+.nav-item .ico { width: 17px; height: 17px; flex: 0 0 17px; opacity: .85; }
+.nav-item .lbl { flex: 1; font-size: 13.5px; }
+.nav-item .kbd {
+  font-family: var(--mono); font-size: 10px; color: var(--muted-2);
+  border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; line-height: 15px;
+}
+.nav-item:hover { background: rgba(255, 255, 255, .035); color: var(--text); }
+.nav-item.active {
+  background: linear-gradient(90deg, rgba(240, 162, 46, .15), rgba(240, 162, 46, .03));
+  border-color: rgba(240, 162, 46, .28);
+  color: #ffd089;
+}
+.nav-item.active::before {
+  content: ""; position: absolute; left: -4px; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 18px; border-radius: 3px; background: var(--amber);
+  box-shadow: 0 0 12px var(--amber);
+}
+.nav-item.active .ico { opacity: 1; color: var(--amber); }
+
+.sidebar-foot { padding-top: 12px; border-top: 1px solid var(--line-soft); margin-top: 10px; }
+.season-chip {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 11px; border-radius: var(--radius-sm);
+  background: var(--panel); border: 1px solid var(--line-soft);
+  font-size: 11.5px; color: var(--text-2);
+}
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(78, 201, 139, .6); animation: pulse 2.2s infinite; flex: 0 0 7px; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(78, 201, 139, .55); }
+  70% { box-shadow: 0 0 0 7px rgba(78, 201, 139, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(78, 201, 139, 0); }
+}
+.foot-note { font-size: 10.5px; color: var(--muted-2); padding: 10px 2px 0; line-height: 1.7; }
+
+/* ---------------- 主区域 ---------------- */
+.main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.topbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 26px;
+  border-bottom: 1px solid var(--line-soft);
+  background: rgba(10, 13, 16, .72);
+  backdrop-filter: blur(10px);
+  flex: 0 0 auto;
+}
+.crumb { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); min-width: 0; }
+.crumb b { color: var(--text); font-weight: 600; font-size: 14px; letter-spacing: .3px; }
+.crumb .sep { opacity: .4; }
+.topbar-spacer { flex: 1; }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.icon-btn {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: 9px; border: 1px solid var(--line);
+  color: var(--text-2); background: rgba(255, 255, 255, .02);
+  transition: .16s;
+}
+.icon-btn:hover { color: var(--amber); border-color: rgba(240, 162, 46, .45); background: var(--amber-dim); }
+.icon-btn svg { width: 16px; height: 16px; }
+
+.search-mini {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 9px; padding: 6px 10px; min-width: 220px;
+  transition: border-color .16s;
+}
+.search-mini:focus-within { border-color: rgba(240, 162, 46, .5); }
+.search-mini svg { width: 14px; height: 14px; color: var(--muted); flex: 0 0 14px; }
+.search-mini input { border: none; background: none; outline: none; width: 100%; font-size: 12.5px; }
+.search-mini input::placeholder { color: var(--muted-2); }
+
+.view { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.view-inner { max-width: 1180px; margin: 0 auto; padding: 26px 26px 60px; }
+
+.view.chat-view { overflow: hidden; display: flex; }
+
+/* ============================== 通用组件 ============================== */
+.section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 30px 0 14px; }
+.section-head:first-child { margin-top: 4px; }
+.section-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; letter-spacing: .4px; }
+.section-title::before { content: ""; width: 4px; height: 17px; border-radius: 2px; background: var(--amber); box-shadow: 0 0 10px rgba(240, 162, 46, .7); }
+.section-title small { font-size: 11.5px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+.section-sub { font-size: 12px; color: var(--muted); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 9px 16px; border-radius: 9px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  color: var(--text-2); font-size: 13px; font-weight: 500;
+  transition: .16s; white-space: nowrap;
+}
+.btn:hover { color: var(--text); border-color: #38434f; background: var(--panel-3); transform: translateY(-1px); }
+.btn svg { width: 15px; height: 15px; }
+.btn-primary {
+  background: linear-gradient(140deg, var(--amber-2), #e08c1c);
+  color: #1a1206; border-color: rgba(255, 208, 120, .6); font-weight: 700;
+  box-shadow: 0 10px 24px -12px rgba(240, 162, 46, .9);
+}
+.btn-primary:hover { background: linear-gradient(140deg, #ffcd6b, #f0a22e); color: #1a1206; border-color: #ffd98a; }
+.btn-ghost { background: transparent; }
+.btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 7px; }
+
+.card {
+  position: relative;
+  background: linear-gradient(160deg, var(--panel), #11161c);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: transform .18s, border-color .18s, box-shadow .18s, background .18s;
+}
+.card:hover { border-color: #33404d; background: linear-gradient(160deg, #171e26, #12171d); box-shadow: var(--shadow); }
+.card.clickable { cursor: pointer; }
+.card.clickable:hover { transform: translateY(-2px); }
+.card.clickable::after {
+  content: ""; position: absolute; right: 12px; bottom: 12px;
+  width: 14px; height: 14px; border-right: 1px solid var(--muted-2); border-bottom: 1px solid var(--muted-2);
+  opacity: .5; transition: .18s;
+}
+.card.clickable:hover::after { border-color: var(--amber); opacity: 1; transform: translate(2px, 2px); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 1px 8px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; line-height: 19px;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.badge-neutral { background: rgba(255, 255, 255, .055); color: var(--text-2); border-color: rgba(255, 255, 255, .07); }
+.badge-assault { background: rgba(255, 107, 74, .13); color: #ff9a80; border-color: rgba(255, 107, 74, .3); }
+.badge-support { background: rgba(78, 201, 139, .13); color: #7ddfae; border-color: rgba(78, 201, 139, .3); }
+.badge-engineer { background: rgba(240, 162, 46, .13); color: #ffc577; border-color: rgba(240, 162, 46, .32); }
+.badge-recon { background: rgba(72, 183, 216, .13); color: #83d6ec; border-color: rgba(72, 183, 216, .3); }
+.badge-amber { background: var(--amber-dim); color: var(--amber-2); border-color: rgba(240, 162, 46, .35); }
+.badge-red { background: rgba(239, 95, 67, .12); color: #ff8f77; border-color: rgba(239, 95, 67, .3); }
+.badge-green { background: rgba(78, 201, 139, .12); color: #7ddfae; border-color: rgba(78, 201, 139, .28); }
+.badge-cyan { background: rgba(72, 183, 216, .12); color: #83d6ec; border-color: rgba(72, 183, 216, .28); }
+.badge-violet { background: rgba(154, 140, 240, .13); color: #bdb4ff; border-color: rgba(154, 140, 240, .3); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, .025); border: 1px solid var(--line);
+  color: var(--text-2); font-size: 12px; transition: .16s;
+}
+.chip:hover { border-color: rgba(240, 162, 46, .45); color: var(--amber-2); }
+.chip.on { background: var(--amber-dim); border-color: rgba(240, 162, 46, .55); color: var(--amber-2); font-weight: 600; }
+
+.grid { display: grid; gap: 14px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.bar { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #d98a1a, var(--amber-2)); transition: width .45s cubic-bezier(.22, 1, .36, 1); }
+
+.divider { height: 1px; background: var(--line-soft); margin: 16px 0; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--mono); }
+.tag-line { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.empty { padding: 40px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* 角标装饰 */
+.corner-frame { position: relative; }
+.corner-frame::before, .corner-frame::after {
+  content: ""; position: absolute; width: 11px; height: 11px; pointer-events: none;
+  border-color: rgba(240, 162, 46, .5); border-style: solid; border-width: 0;
+}
+.corner-frame::before { top: 6px; left: 6px; border-top-width: 1px; border-left-width: 1px; }
+.corner-frame::after { bottom: 6px; right: 6px; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* ============================== 首页 / 助手对话 ============================== */
+.hero {
+  position: relative;
+  border: 1px solid var(--line-soft);
+  border-radius: 18px;
+  padding: 30px 32px;
+  background:
+    radial-gradient(600px 240px at 88% 10%, rgba(240, 162, 46, .13), transparent 70%),
+    linear-gradient(150deg, #151c24, #0d1216);
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(240, 162, 46, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240, 162, 46, .055) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(420px 260px at 80% 30%, #000, transparent 78%);
+  pointer-events: none;
+}
+.hero-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 2.4px; color: var(--amber); text-transform: uppercase; font-family: var(--mono); }
+.hero h1 { margin: 12px 0 8px; font-size: 30px; line-height: 1.25; letter-spacing: -.5px; }
+.hero h1 em { font-style: normal; color: var(--amber-2); }
+.hero p { margin: 0; max-width: 620px; color: var(--text-2); font-size: 13.5px; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 22px; }
+.hero-stat b { display: block; font-size: 21px; font-family: var(--mono); color: var(--amber-2); line-height: 1.2; }
+.hero-stat span { font-size: 11.5px; color: var(--muted); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+.chat-shell {
+  display: flex; flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.chat-log { flex: 1; overflow-y: auto; padding: 22px 26px 8px; }
+.chat-log-inner { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+.msg { display: flex; gap: 11px; align-items: flex-start; animation: rise .3s ease both; }
+.msg.user { flex-direction: row-reverse; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.avatar {
+  width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px;
+  display: grid; place-items: center; font-size: 12px; font-weight: 800;
+  background: linear-gradient(145deg, #f0a22e, #c9761a); color: #1a1206;
+  box-shadow: 0 4px 14px -6px rgba(240, 162, 46, .9);
+}
+.avatar.user { background: linear-gradient(145deg, #33414f, #222c36); color: var(--text-2); }
+.bubble {
+  max-width: min(720px, 82%);
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px 14px 14px 14px;
+  padding: 13px 16px;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.msg.user .bubble {
+  background: linear-gradient(150deg, #2a2113, #1e1a12);
+  border-color: rgba(240, 162, 46, .3);
+  border-radius: 14px 4px 14px 14px;
+  color: #ffdda7;
+}
+.bubble h4 { margin: 0 0 8px; font-size: 14px; color: var(--amber-2); letter-spacing: .2px; }
+.bubble h4:not(:first-child) { margin-top: 14px; }
+.bubble p { margin: 0 0 8px; }
+.bubble p:last-child { margin-bottom: 0; }
+.bubble ul, .bubble ol { margin: 6px 0 10px; padding-left: 20px; }
+.bubble li { margin: 3px 0; }
+.bubble li::marker { color: var(--amber); }
+.bubble .hl { color: var(--amber-2); font-weight: 600; }
+.bubble .k { display: inline-block; padding: 0 6px; margin: 0 1px; border-radius: 5px; background: rgba(240, 162, 46, .12); border: 1px solid rgba(240, 162, 46, .22); color: #ffcf80; font-family: var(--mono); font-size: 12px; }
+.bubble table { width: 100%; border-collapse: collapse; margin: 8px 0 10px; font-size: 12.5px; }
+.bubble th, .bubble td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; }
+.bubble th { background: rgba(255, 255, 255, .03); color: var(--text-2); font-weight: 600; }
+.bubble .mini-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0 4px; }
+.bubble .mini-card {
+  display: block; padding: 9px 11px; border-radius: 9px; text-align: left;
+  background: rgba(255, 255, 255, .03); border: 1px solid var(--line);
+  transition: .15s;
+}
+.bubble .mini-card:hover { border-color: rgba(240, 162, 46, .45); background: rgba(240, 162, 46, .07); }
+.bubble .mini-card b { display: block; font-size: 13px; color: var(--text); }
+.bubble .mini-card span { font-size: 11px; color: var(--muted); }
+.typing { display: inline-flex; gap: 4px; align-items: center; height: 18px; }
+.typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .18s; }
+.typing i:nth-child(3) { animation-delay: .36s; }
+@keyframes blink { 0%, 60%, 100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+
+.chat-compose { flex: 0 0 auto; padding: 10px 26px 18px; background: linear-gradient(180deg, transparent, rgba(10, 13, 16, .96) 35%); }
+.compose-inner { max-width: 900px; margin: 0 auto; }
+.suggest-row { display: flex; gap: 7px; overflow-x: auto; padding: 4px 0 10px; scrollbar-width: none; }
+.suggest-row::-webkit-scrollbar { display: none; }
+.suggest-row .chip { flex: 0 0 auto; }
+.composer {
+  display: flex; align-items: flex-end; gap: 10px;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 14px; padding: 10px 10px 10px 16px;
+  transition: border-color .18s, box-shadow .18s;
+}
+.composer:focus-within { border-color: rgba(240, 162, 46, .55); box-shadow: 0 0 0 3px rgba(240, 162, 46, .09); }
+.composer textarea {
+  flex: 1; resize: none; border: none; outline: none; background: none;
+  font-size: 13.5px; line-height: 1.6; max-height: 120px; padding: 6px 0;
+}
+.composer textarea::placeholder { color: var(--muted-2); }
+.send-btn {
+  width: 36px; height: 36px; flex: 0 0 36px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, var(--amber-2), #dd8b1b); color: #1a1206;
+  transition: .16s;
+}
+.send-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.send-btn svg { width: 17px; height: 17px; }
+.compose-hint { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; color: var(--muted-2); padding: 8px 4px 0; }
+
+/* ============================== 干员 ============================== */
+.op-card { display: flex; flex-direction: column; gap: 12px; }
+.op-top { display: flex; align-items: center; gap: 12px; }
+.op-emblem {
+  width: 46px; height: 46px; flex: 0 0 46px; border-radius: 12px;
+  display: grid; place-items: center;
+  font-size: 18px; font-weight: 800;
+  border: 1px solid; position: relative; overflow: hidden;
+}
+.op-emblem::after { content: ""; position: absolute; inset: 0; background: linear-gradient(150deg, rgba(255, 255, 255, .14), transparent 55%); }
+.op-name { min-width: 0; }
+.op-name b { display: block; font-size: 15.5px; letter-spacing: .3px; }
+.op-name span { font-size: 11px; color: var(--muted); }
+.op-summary { color: var(--text-2); font-size: 12.5px; line-height: 1.7; min-height: 42px; }
+.op-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.op-fit { display: flex; gap: 14px; padding-top: 11px; border-top: 1px solid var(--line-soft); }
+.fit-item { flex: 1; }
+.fit-item .fit-label { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-bottom: 4px; }
+.fit-item .fit-label b { color: var(--text-2); font-family: var(--mono); }
+
+/* ============================== 武器 ============================== */
+.wp-card { display: flex; flex-direction: column; gap: 10px; }
+.wp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.wp-head b { font-size: 15px; letter-spacing: .3px; }
+.wp-head small { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
+.wp-summary { font-size: 12.5px; color: var(--text-2); line-height: 1.65; }
+.wp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+.wp-cols h5 { margin: 0 0 4px; font-size: 10.5px; letter-spacing: 1px; color: var(--muted); font-weight: 500; }
+.wp-cols ul { margin: 0; padding-left: 15px; color: var(--text-2); }
+.wp-cols li { margin: 2px 0; }
+.wp-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line-soft); font-size: 11px; color: var(--muted); }
+
+/* ============================== 地图 ============================== */
+.map-card { display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+.map-visual {
+  position: relative; height: 96px; border-radius: 11px; overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    repeating-linear-gradient(0deg, rgba(240, 162, 46, .06) 0 1px, transparent 1px 16px),
+    repeating-linear-gradient(90deg, rgba(240, 162, 46, .06) 0 1px, transparent 1px 16px),
+    radial-gradient(120% 140% at 20% 10%, rgba(72, 183, 216, .16), transparent 60%),
+    linear-gradient(140deg, #1b242d, #10161b);
+  display: flex; align-items: flex-end; padding: 12px;
+}
+.map-visual .map-glyph { position: absolute; right: 14px; top: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: 1.5px; color: rgba(255, 255, 255, .25); }
+.map-visual::after {
+  content: ""; position: absolute; left: -20%; top: 50%; width: 140%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(240, 162, 46, .5), transparent);
+  animation: scan 5s linear infinite;
+}
+@keyframes scan { 0% { transform: translateY(-46px); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(46px); opacity: 0; } }
+.map-visual .map-name { position: relative; z-index: 1; font-size: 17px; font-weight: 700; letter-spacing: .5px; }
+.map-visual .map-name small { display: block; font-size: 10.5px; color: rgba(255, 255, 255, .45); letter-spacing: 2px; font-weight: 400; font-family: var(--mono); }
+.map-areas { display: flex; flex-direction: column; gap: 6px; }
+.map-area { display: flex; gap: 9px; font-size: 12px; line-height: 1.6; }
+.map-area .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); margin-top: 7px; flex: 0 0 5px; box-shadow: 0 0 8px rgba(240, 162, 46, .8); }
+.map-area b { color: var(--text); font-weight: 600; }
+.map-area span { color: var(--muted); }
+.map-tip {
+  display: flex; gap: 8px; padding: 9px 11px; border-radius: 9px;
+  background: rgba(240, 162, 46, .06); border: 1px solid rgba(240, 162, 46, .16);
+  font-size: 12px; color: #e8cfa2; line-height: 1.65;
+}
+.map-tip svg { width: 14px; height: 14px; flex: 0 0 14px; margin-top: 2px; color: var(--amber); }
+
+/* ============================== 模式 ============================== */
+.mode-card { display: flex; flex-direction: column; gap: 10px; }
+.mode-icon {
+  width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, .045); border: 1px solid var(--line);
+  color: var(--amber); font-family: var(--mono); font-size: 13px; font-weight: 700;
+}
+.mode-title { display: flex; align-items: center; gap: 10px; }
+.mode-title b { font-size: 15px; }
+.mode-loop { font-size: 12px; color: var(--text-2); padding: 9px 11px; border-radius: 8px; background: rgba(0, 0, 0, .22); border: 1px dashed var(--line); line-height: 1.6; }
+
+/* ============================== 新手 / 清单 ============================== */
+.step-list { display: flex; flex-direction: column; gap: 10px; counter-reset: step; }
+.step-item {
+  display: flex; gap: 14px; padding: 14px 16px; border-radius: 11px;
+  background: var(--panel); border: 1px solid var(--line-soft);
+  transition: .16s;
+}
+.step-item:hover { border-color: #33404d; }
+.step-num {
+  width: 26px; height: 26px; flex: 0 0 26px; border-radius: 8px;
+  display: grid; place-items: center;
+  background: rgba(240, 162, 46, .12); border: 1px solid rgba(240, 162, 46, .3);
+  color: var(--amber-2); font-family: var(--mono); font-size: 12px; font-weight: 700;
+}
+.step-body b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.step-body p { margin: 0; font-size: 12.5px; color: var(--text-2); line-height: 1.7; }
+
+/* ============================== 配装模拟器 ============================== */
+.loadout { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); gap: 16px; align-items: start; }
+.panel {
+  background: linear-gradient(160deg, var(--panel), #11161c);
+  border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 18px;
+}
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.panel-head b { font-size: 14px; letter-spacing: .3px; }
+.panel-head .sub { font-size: 11px; color: var(--muted); }
+.select {
+  width: 100%; padding: 10px 12px; border-radius: 9px;
+  background: var(--panel-2); border: 1px solid var(--line);
+  outline: none; font-size: 13px; appearance: none; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+.select:focus { border-color: rgba(240, 162, 46, .5); }
+.slot-list { display: flex; flex-direction: column; gap: 9px; margin-top: 14px; }
+.slot { display: grid; grid-template-columns: 68px minmax(0, 1fr); align-items: center; gap: 10px; }
+.slot label { font-size: 11.5px; color: var(--muted); letter-spacing: .5px; }
+.slot .select { padding: 7px 10px; font-size: 12.5px; }
+.stat-block { margin-top: 4px; }
+.stat-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 46px; align-items: center; gap: 10px; padding: 6px 0; font-size: 12px; }
+.stat-row .name { color: var(--muted); }
+.stat-row .val { text-align: right; font-family: var(--mono); font-size: 12px; color: var(--text); }
+.stat-row .val.up { color: var(--green); }
+.stat-row .val.down { color: var(--red); }
+.stat-row .bar > i.neg { background: linear-gradient(90deg, #8c2d22, #ef5f43); }
+.loadout-badge { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.build-note {
+  margin-top: 13px; padding: 11px 13px; border-radius: 9px; font-size: 12.5px; line-height: 1.7;
+  background: rgba(72, 183, 216, .06); border: 1px solid rgba(72, 183, 216, .18); color: #b7e2ee;
+}
+.build-note b { color: #9adcef; }
+.verdict { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(240, 162, 46, .07); border: 1px solid rgba(240, 162, 46, .2); font-size: 12.5px; }
+.verdict .score { font-family: var(--mono); font-size: 22px; font-weight: 700; color: var(--amber-2); line-height: 1; }
+
+/* ============================== 弹窗 ============================== */
+.modal-mask {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(4, 6, 8, .72);
+  backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 30px 20px;
+  animation: fade .2s ease both;
+}
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  width: min(760px, 100%); max-height: min(86vh, 900px);
+  display: flex; flex-direction: column;
+  background: linear-gradient(165deg, #171e26, #0e1318);
+  border: 1px solid #2b3641; border-radius: 16px;
+  box-shadow: 0 40px 90px -30px #000;
+  overflow: hidden;
+  animation: pop .24s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+.modal-head {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 20px 22px 16px;
+  border-bottom: 1px solid var(--line-soft);
+  background: radial-gradient(400px 120px at 20% 0%, rgba(240, 162, 46, .12), transparent 70%);
+}
+.modal-head h3 { margin: 0; font-size: 19px; letter-spacing: .3px; }
+.modal-head p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+.modal-close { margin-left: auto; }
+.modal-body { padding: 20px 22px 26px; overflow-y: auto; }
+.modal-body h4 {
+  display: flex; align-items: center; gap: 8px;
+  margin: 20px 0 9px; font-size: 13px; color: var(--amber-2); letter-spacing: .6px;
+}
+.modal-body h4:first-child { margin-top: 0; }
+.modal-body h4::before { content: ""; width: 3px; height: 12px; background: var(--amber); border-radius: 2px; }
+.modal-body ul { margin: 0 0 6px; padding-left: 19px; font-size: 13px; color: var(--text-2); }
+.modal-body li { margin: 4px 0; line-height: 1.7; }
+.modal-body li::marker { color: var(--amber); }
+.kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.kv { padding: 11px 13px; border-radius: 9px; background: rgba(255, 255, 255, .028); border: 1px solid var(--line-soft); }
+.kv span { display: block; font-size: 10.5px; color: var(--muted); letter-spacing: .8px; margin-bottom: 2px; }
+.kv b { font-size: 12.5px; font-weight: 500; color: var(--text); line-height: 1.6; }
+.skill-item { padding: 11px 13px; border-radius: 9px; background: rgba(255, 255, 255, .028); border: 1px solid var(--line-soft); margin-bottom: 8px; }
+.skill-item b { display: block; font-size: 12.5px; color: var(--amber-2); margin-bottom: 2px; }
+.skill-item p { margin: 0; font-size: 12.5px; color: var(--text-2); line-height: 1.7; }
+
+/* ============================== 数据说明 ============================== */
+.disclaimer {
+  margin-top: 34px; padding: 16px 18px; border-radius: 12px;
+  background: rgba(255, 255, 255, .022); border: 1px dashed var(--line);
+  font-size: 11.5px; color: var(--muted); line-height: 1.85;
+}
+.disclaimer b { color: var(--text-2); }
+
+/* ============================== 响应式 ============================== */
+@media (max-width: 1080px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .loadout { grid-template-columns: 1fr; }
+}
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .sidebar {
+    flex-direction: row; align-items: center; gap: 10px;
+    padding: 10px 14px; border-right: none; border-bottom: 1px solid var(--line-soft);
+    overflow-x: auto;
+  }
+  .brand { padding: 0; flex: 0 0 auto; }
+  .brand-text { display: none; }
+  .brand-mark { width: 34px; height: 34px; flex-basis: 34px; font-size: 16px; border-radius: 9px; }
+  .nav { display: flex; gap: 4px; overflow: visible; margin: 0; flex: 1 1 auto; }
+  .nav-group-title, .nav-item .kbd { display: none; }
+  .nav-item { padding: 7px 10px; margin: 0; flex: 0 0 auto; }
+  .nav-item .lbl { font-size: 12px; }
+  .nav-item.active::before { display: none; }
+  .sidebar-foot { display: none; }
+  .view-inner { padding: 18px 16px 50px; }
+  .topbar { padding: 10px 14px; }
+  .search-mini { min-width: 0; width: 150px; }
+  .hero { padding: 22px 20px; }
+  .hero h1 { font-size: 23px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .chat-log { padding: 16px 14px 6px; }
+  .chat-compose { padding: 8px 12px 14px; }
+  .bubble { max-width: 86%; }
+  .kv-grid { grid-template-columns: 1fr; }
+  .modal-mask { padding: 12px; }
+}
+/* ============================== 对话欢迎块 / 表格 / FAQ ============================== */
+.chat-shell { flex: 1 1 auto; min-height: 0; width: 100%; }
+.bubble.wide { max-width: 100%; width: 100%; }
+.welcome h2 { margin: 8px 0 8px; font-size: 24px; letter-spacing: -.4px; }
+.welcome p { margin: 0; max-width: 680px; color: var(--text-2); font-size: 13px; line-height: 1.8; }
+.welcome .hero-kicker { font-size: 10.5px; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin-top: 16px; }
+.fact {
+  padding: 10px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid var(--line-soft);
+}
+.fact b { display: block; font-family: var(--mono); font-size: 19px; line-height: 1.2; color: var(--amber-2); }
+.fact span { font-size: 11px; color: var(--muted); }
+
+button.mini-card { display: block; width: 100%; text-align: left; cursor: pointer; font-family: inherit; }
+button.mini-card:hover { background: rgba(240, 162, 46, .07); }
+button.mini-card b, button.mini-card span { pointer-events: none; }
+
+.table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.table th, .table td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); }
+.table thead th { font-size: 11px; letter-spacing: 1.2px; color: var(--muted); font-weight: 500; }
+.table tbody tr:last-child td { border-bottom: none; }
+.table tbody tr:hover td { background: rgba(255, 255, 255, .022); }
+
+.faq { display: flex; flex-direction: column; gap: 8px; }
+.faq details {
+  background: var(--panel); border: 1px solid var(--line-soft);
+  border-radius: 10px; padding: 0 15px; transition: border-color .16s;
+}
+.faq details:hover { border-color: #33404d; }
+.faq summary {
+  cursor: pointer; padding: 12px 0; font-size: 13px; font-weight: 600;
+  list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--amber); font-family: var(--mono); font-size: 15px; line-height: 1; }
+.faq details[open] summary::after { content: "−"; }
+.faq details[open] summary { color: var(--amber-2); }
+.faq p { margin: 0 0 13px; font-size: 12.5px; color: var(--text-2); line-height: 1.8; }
+
+.tip-list { display: flex; flex-direction: column; gap: 8px; }
+.tip-line {
+  display: flex; gap: 10px; font-size: 12.5px; color: var(--text-2); line-height: 1.75;
+  padding: 10px 13px; border-radius: 9px;
+  background: rgba(255, 255, 255, .025); border: 1px solid var(--line-soft);
+}
+.tip-line .n { color: var(--amber); font-family: var(--mono); flex: 0 0 auto; }
+
+@media (max-width: 860px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .welcome h2 { font-size: 20px; }
+  .bubble.wide { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">Δ</div>
+      <div class="brand-text"><b>三角洲行动</b><span>攻略助手</span></div>
+    </div>
+    <nav class="nav" id="nav" aria-label="主导航"></nav>
+    <div class="sidebar-foot">
+      <div class="season-chip"><span class="pulse"></span><span id="seasonLabel">攻略数据库 · 就绪</span></div>
+      <div class="foot-note">纯本地运行 · 离线可用<br>数据整理自公开攻略资料</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb"><span id="crumbGroup">助手</span><span class="sep">/</span><b id="crumbTitle">作战总览</b></div>
+      <div class="topbar-spacer"></div>
+      <label class="search-mini" for="globalSearch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="globalSearch" type="search" placeholder="搜索干员 / 枪械 / 地图…" autocomplete="off" aria-label="全局搜索">
+      </label>
+      <div class="top-actions">
+        <button class="icon-btn" id="btnRandom" title="随机来一条攻略" aria-label="随机攻略">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/></svg>
+        </button>
+        <button class="icon-btn" id="btnHelp" title="使用说明" aria-label="使用说明">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4"/><circle cx="12" cy="17.3" r=".9" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="view" id="view" tabindex="-1"></section>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+/* ==========================================================================
+   《三角洲行动》攻略助手 — 数据集
+   口径：S11「群星」赛季（2026-09 后）· 整理自公开攻略资料（ntgame.com/delta-force）
+   说明：攻略数据会随赛季调整，数值与机制请以游戏内实测为准。
+   ========================================================================== */
+window.DF_DATA = {
+  "meta": {
+    "season": "S11「群星」",
+    "source": "ntgame.com/delta-force 等公开攻略资料",
+    "verified": "2026-07",
+    "notes": "干员/地图/经济机制按 S11 口径整理；站内无逐枪伤害与枪械档位，武器档位留空。难度与模式适配为编辑评级。"
+  },
+
+  "operators": [
+    {"id":"d-wolf","name":"红狼","realName":"凯·席尔瓦","role":"突击","difficulty":2,"tags":["高机动","反载具"],"unlock":"初始干员","summary":"外骨骼击倒回血续时，滚雪球最强","skills":[{"name":"动力外骨骼","desc":"超载加速，击倒回血并续时"},{"name":"三联装手炮","desc":"榴弹可吸附载具"},{"name":"突破型烟雾弹","desc":"突进与撤离突围烟幕"},{"name":"战术滑铲","desc":"滑铲机动贴身"}],"playstyle":["击倒后立刻续冲，别断节奏","手炮留给载具与掩体后集群","烟弹两用：进点或突围"],"tips":["行政楼连续攻坚首选","外骨骼计时断了先退开等CD"],"counters":"克载具与掩体后集群；怕远距架枪","synergy":"蜂医+露娜组成起步阵容","modeFit":{"烽火":4,"战场":5},"build":"突击步枪+手炮，反载具向"},
+    {"id":"wei-long","name":"威龙","realName":"王宇昊","role":"突击","difficulty":3,"tags":["控场","破点","位移"],"unlock":"每日签到第4天","summary":"虎蹲炮无伤控人，击倒减位移CD","skills":[{"name":"虎蹲炮","desc":"压缩空气弹击倒敌人"},{"name":"动力推进","desc":"位移，击倒减冷却"},{"name":"磁吸炸弹","desc":"吸附爆炸物，破掩体反架枪"},{"name":"动能辅助系统","desc":"提升机动容错"}],"playstyle":["虎蹲炮先手把人拍出掩体","控—补—追：击倒后立刻位移追击","磁吸炸弹拆工事"],"tips":["攻防点位建筑争夺收益最大","别裸位移，先控再冲"],"counters":"克工程站桩阵型；怕被集火秒","synergy":"乌鲁鲁、比特的工事最怕他","modeFit":{"烽火":4,"战场":5},"build":"近距突击步枪或霰弹"},
+    {"id":"nameless","name":"无名","realName":"埃利·德·蒙贝尔","role":"突击","difficulty":4,"tags":["反侦察","流血压制"],"unlock":"S4赛季（2025-04）上线","summary":"静默潜袭免疫侦察，专治信息型干员","skills":[{"name":"重伤延滞","desc":"被击伤者用药与救援更慢"},{"name":"旋刃飞行器","desc":"追踪刀片造成流血"},{"name":"突破型闪光弹","desc":"突破用途致盲"},{"name":"静默潜袭","desc":"缩小声音传播，免疫侦察"}],"playstyle":["对面有露娜/骇爪/回响时先开静默","旋刃补刀兼压治疗","闪光弹先进点"],"tips":["航天基地开阔区接敌更从容","静默不等于隐身，别站开阔地"],"counters":"克侦察体系；怕正面硬刚","synergy":"配蜂医续命","modeFit":{"烽火":4,"战场":3},"build":"消音突击步枪"},
+    {"id":"gale","name":"疾风","realName":"克莱尔·安·拜尔斯","role":"突击","difficulty":3,"tags":["高容错","穿墙压制"],"unlock":"见解锁与组队页","summary":"受击加速+锚点回拉+致命伤自救","skills":[{"name":"爆发型辅助脊椎","desc":"受击或擦弹时加速"},{"name":"战术翻滚","desc":"8向翻滚机动"},{"name":"钻墙电刺","desc":"穿墙电击缴械"},{"name":"紧急回避装置","desc":"锚点回拉，致命伤可自救"}],"playstyle":["锚点提前放在掩体后","挨打反而提速，别慌对枪","钻墙电刺清蹲点"],"tips":["单排容错最高，带贵装首选","潮汐监狱室内保命底牌"],"counters":"怕集火与拆锚点","synergy":"配支援位打持久","modeFit":{"烽火":5,"战场":3},"build":"中近距突击步枪"},
+    {"id":"bee-medic","name":"蜂医","realName":"罗伊·斯米","role":"支援","difficulty":2,"tags":["治疗","排毒"],"unlock":"初始干员","summary":"激素枪追踪治疗，专业救援移除限血","skills":[{"name":"激素枪","desc":"多目标追踪治疗，抑制疼痛"},{"name":"烟幕无人机","desc":"无人机烟幕掩护"},{"name":"蜂巢科技烟雾弹","desc":"染色后变成治疗烟雾"},{"name":"专业救援","desc":"可移除血量上限削减负面"}],"playstyle":["边跑边奶，追踪锁定","治疗烟既是掩体又是奶区","进撤离点前先修血上限"],"tips":["长线搜集局首选","烟留救援与转移，别乱丢"],"counters":"怕爆发集火与重伤延滞","synergy":"红狼+蜂医+露娜万金油","modeFit":{"烽火":5,"战场":4},"build":"中距步枪+医疗消耗"},
+    {"id":"gu","name":"蛊","realName":"佐娅·庞琴科娃","role":"支援","difficulty":3,"tags":["进攻支援","debuff"],"unlock":"Genesis通行证15级","summary":"用毒雾与阻断替队友打伤害","skills":[{"name":"高效治疗","desc":"治疗效率强化"},{"name":"致盲毒雾","desc":"毒雾致盲，区域拒止"},{"name":"肾上腺素激活","desc":"为友方提供枪械控制增益"},{"name":"「流荧」集群系统","desc":"降敌方视听与血量上限"}],"playstyle":["先手投毒后全队跟进","流荧降上限再集火","肾上腺素留给冲点"],"tips":["全面战场冲点配置","别当纯奶，毒雾是进攻工具"],"counters":"怕远程消耗","synergy":"冲点阵容","modeFit":{"烽火":3,"战场":5},"build":"步枪+毒雾消耗"},
+    {"id":"die","name":"蝶","realName":"莉娜·范德梅尔","role":"支援","difficulty":2,"tags":["自动救援","反手雷"],"unlock":"S8通行证免费档（2026-01-29）","summary":"55米自动救人，还拦一次爆炸物","skills":[{"name":"蝶式救援无人机","desc":"55米内自动救援并拦截一次爆炸物"},{"name":"纳米医疗粉尘","desc":"范围治疗"},{"name":"体征监测&救援强化","desc":"救援效率提升"},{"name":"遥控烟雾","desc":"遥控烟幕布点"}],"playstyle":["无人机挂着，倒地不用停步","攻楼时挂门口队友头顶反手雷","遥控烟做精确转移掩护"],"tips":["免费玩家最该先领","刚枪队、倒地率高的队首选"],"counters":"怕电子压制","synergy":"红狼刚枪队","modeFit":{"烽火":5,"战场":4},"build":"跟随队伍近中距"},
+    {"id":"traveler","name":"旅人","realName":"罗温·沃尔什","role":"支援","difficulty":3,"tags":["军犬索敌","净化削血"],"unlock":"S11通行证免费档","summary":"军犬四叶追击标记，净化+削上限全能","skills":[{"name":"军犬协同","desc":"犬哨召唤四叶追击并标记敌人"},{"name":"气雾针剂枪","desc":"修友方异常、降敌方血量上限"},{"name":"刺激性喷雾","desc":"逼敌咳嗽暴露位置"},{"name":"求生专家&紧急勤务","desc":"救援清异常并补弹药"}],"playstyle":["军犬标记就是集火信号","刺激性喷雾查点逼位","救援顺手补弹当资源枢纽"],"tips":["室内攻楼（监狱、行政楼）首选","对面有蛊或无名时价值倍增"],"counters":"怕军犬被集火","synergy":"串联侦察信息流","modeFit":{"烽火":4,"战场":4},"build":"中距步枪+针剂补给"},
+    {"id":"deep-blue","name":"深蓝","realName":"阿列克谢·彼得罗夫","role":"工程","difficulty":3,"tags":["极限防御","钩爪"],"unlock":"见解锁与组队页","summary":"前后双盾，钩爪拉人抢箱三用","skills":[{"name":"后方防护","desc":"背后附加防爆盾"},{"name":"防爆套装","desc":"重型全身盾，观察窗可被破坏"},{"name":"多功能钩爪枪","desc":"钩回敌人、队友或装备箱"},{"name":"刀片刺网手雷","desc":"布设刀片刺网封锁通道"}],"playstyle":["观察窗被打就换位","钩爪拉队友救场、钩装备箱抢收益","刺网封通道"],"tips":["绝密局正面承伤价值大","盾不是无敌，别站死"],"counters":"怕绕后与狙击破窗","synergy":"配牧羊人守楼","modeFit":{"烽火":4,"战场":3},"build":"盾+近距武器"},
+    {"id":"shepherd","name":"牧羊人","realName":"泰瑞·缪萨","role":"工程","difficulty":2,"tags":["范围压制","陷阱"],"unlock":"初始干员","summary":"30米声波降射速，4米陷阱治绕后","skills":[{"name":"声波震慑","desc":"30米半径压制，降低射速"},{"name":"声波陷阱","desc":"4米触发布防"},{"name":"增强型破片手雷","desc":"拆点清掩体后"},{"name":"减振防御","desc":"自身减振"}],"playstyle":["团战开震慑，守点埋4米陷阱","震慑专克自动战车与集群","布防看楼梯口与门后"],"tips":["新手练工程从他开始","双工程守楼能把一栋楼变绞肉机"],"counters":"克突击冲锋；怕破掩体与远程","synergy":"比特双工程守楼","modeFit":{"烽火":4,"战场":4},"build":"工程位中距"},
+    {"id":"uluru","name":"乌鲁鲁","realName":"大卫·费莱尔","role":"工程","difficulty":3,"tags":["造掩体","中远输出"],"unlock":"见解锁与组队页","summary":"速凝掩体凭空造掩体，巡飞弹补刀","skills":[{"name":"巡飞弹","desc":"图像制导，霰射4弹"},{"name":"速凝掩体","desc":"快速构筑掩体"},{"name":"复合型燃烧弹","desc":"可烧毁速凝掩体"},{"name":"久经沙场","desc":"生存强化"}],"playstyle":["开阔区先造掩体再推进","对面掩体第一时间烧掉","巡飞弹中远距补刀"],"tips":["长弓溪谷、巴克什开阔地带强","工程内战先烧掩体者赢一半"],"counters":"怕室内近战与侧翼","synergy":"攻方冲开阔区硬需求","modeFit":{"烽火":4,"战场":5},"build":"巡飞弹+中远步枪"},
+    {"id":"bit","name":"比特","realName":"拉希德·拉哈尔","role":"工程","difficulty":3,"tags":["双蜘蛛","纯防守"],"unlock":"S7赛季（2025-11）上线","summary":"哨兵蜘蛛腐蚀增伤，巡猎蜘蛛禁开镜","skills":[{"name":"智能烟雾地雷","desc":"智能触发烟雾雷预警封锁"},{"name":"哨兵母巢","desc":"三只自爆蜘蛛，腐蚀增伤"},{"name":"防守尖兵","desc":"防守强化"},{"name":"巡猎蜘蛛","desc":"捕网禁锢并禁开镜"}],"playstyle":["先捕网定住再自爆腐蚀","烟雾雷做区域预警","室内走廊布双蜘蛛"],"tips":["潮汐监狱室内尤其难缠","首位阿萨拉阵营干员"],"counters":"怕燃烧弹与范围清蜘蛛","synergy":"配牧羊人守楼","modeFit":{"烽火":4,"战场":3},"build":"守点近中距"},
+    {"id":"cryo","name":"液氮","realName":"加布里埃尔·默里尔","role":"工程","difficulty":3,"tags":["冻结","封门"],"unlock":"解锁页未明示","summary":"低温减速冻僵，杜瓦冷罐可冻门","skills":[{"name":"霜化反应","desc":"低温减速至冻僵，降骨折抗性"},{"name":"连发冷凝榴弹","desc":"6发连发冷凝榴弹"},{"name":"杜瓦冷罐","desc":"布置低温区，可冻结门体"},{"name":"温感追踪震撼弹","desc":"低温环境追踪控制"}],"playstyle":["撤退路线冻门断追兵","冷凝榴弹持续低温覆盖","霜化后跟枪补伤害"],"tips":["破门战独一份封锁手段","别在空旷地带浪费"],"counters":"怕远程与高机动","synergy":"守楼与撤退掩护","modeFit":{"烽火":4,"战场":3},"build":"中近距+冷凝榴弹"},
+    {"id":"luna","name":"露娜","realName":"金卢娜","role":"侦察","difficulty":2,"tags":["透墙侦察","弓系"],"unlock":"初始干员","summary":"侦察箭矢透墙暴露并留轨迹传感器","skills":[{"name":"侦察箭矢","desc":"透墙暴露敌人并留轨迹传感器"},{"name":"电击箭矢","desc":"电击伤害与干扰"},{"name":"增强型破片手雷","desc":"拆点输出"},{"name":"敌情分析","desc":"受击时短暂标记敌人"}],"playstyle":["进攻建筑前先射一箭测绘","靠轨迹传感器读敌人动向","被偷也至少换到情报"],"tips":["零号大坝行政楼先手核心","箭矢给情报后必须报点"],"counters":"被无名静默潜袭直接废掉","synergy":"红狼+蜂医+露娜万金油","modeFit":{"烽火":5,"战场":3},"build":"轻装弓+副武器"},
+    {"id":"hack-claw","name":"骇爪","realName":"麦晓雯","role":"侦察","difficulty":3,"tags":["电子侦察","骇入"],"unlock":"收集500张GTI活动票","summary":"60米追踪6个电子信号，飞刀骇入兼输出","skills":[{"name":"信号破译器","desc":"60米内最多追踪6个电子信号"},{"name":"闪光巡飞器","desc":"巡飞致盲"},{"name":"数据飞刀","desc":"骇入10米内电子设备，兼高伤害"},{"name":"隐匿消声","desc":"消声隐匿"}],"playstyle":["开破译器扫信号定人","6个上限要果断选优先目标","飞刀贴身兼骇入"],"tips":["航天基地电子装备密集图首选","扫楼时配合队友推进"],"counters":"怕无名与液氮这类非电子手段","synergy":"队伍情报中枢","modeFit":{"烽火":4,"战场":3},"build":"消音步枪+飞刀"},
+    {"id":"silver-wing","name":"银翼","realName":"兰登·哈里森","role":"侦察","difficulty":3,"tags":["反狙预警","无人机标记"],"unlock":"见解锁与组队页","summary":"被瞄准屏幕亮边，猎鹰无人机每秒标记","skills":[{"name":"踪迹探查&威胁侦测","desc":"查脚印；被瞄准时屏幕边缘亮起"},{"name":"蜂鸟间谍摄像头","desc":"黏附头盔持续标记，可切视角"},{"name":"猎鹰仿生无人机","desc":"每秒标记视野内敌人"},{"name":"脉冲手雷","desc":"3秒后失效范围内电子设备"}],"playstyle":["进攻当标记机器，防守当狙击预警","脉冲手雷先扔再进","摄像头黏人做跟踪"],"tips":["大战场持续情报源","脉冲有3秒延迟，要算走位"],"counters":"怕无名免疫侦察","synergy":"全面战场任意阵容","modeFit":{"烽火":4,"战场":5},"build":"中远距步枪+无人机"},
+    {"id":"echo","name":"回响","realName":"卢克·埃弗利","role":"侦察","difficulty":3,"tags":["声学侦察","区域削弱"],"unlock":"S9赛季上线","summary":"次声波四重削弱，还能声音钓鱼","skills":[{"name":"次声波干扰器","desc":"减速、模糊、难转向、降听力并发声"},{"name":"复合型闪光弹","desc":"强化致盲"},{"name":"回声探测器","desc":"周期探测附近敌人数目"},{"name":"声音感知&区域侦测","desc":"听声定位体系强化"}],"playstyle":["干扰器放走廊与楼梯口","回声探测器低成本常驻情报","听声定位，提前架枪"],"tips":["潮汐监狱走廊探测首选","夜战大坝听觉价值倍增"],"counters":"怕静默与远程","synergy":"长弓溪谷开阔地覆盖","modeFit":{"烽火":4,"战场":3},"build":"中距+声学装备"}
+  ],
+
+  "weapons": [
+    {"id":"mdr","name":"MDR","category":"突击步枪","tier":"","ammo":"","range":"中距","summary":"S11新突击步枪，中距离全能定位","pros":["S11套件同批上线"],"cons":[],"roles":["烽火","战场"],"build":"枪口消音+握把压稳"},
+    {"id":"thompson","name":"汤姆逊","category":"冲锋枪","tier":"","ammo":"","range":"近距","summary":"S11加入的经典冲锋枪，近线机动","pros":["近战换弹窗口短"],"cons":[],"roles":["烽火"],"build":"弹匣扩容+近战配件"},
+    {"id":"98k","name":"98K","category":"栓动狙击枪","tier":"","ammo":"","range":"远距","summary":"S11新增栓动狙，走单发高伤路线","pros":["高单发伤害路线"],"cons":["栓动容错低"],"roles":["烽火"],"build":"预算集中枪管射程+高倍瞄具"},
+    {"id":"m700","name":"M700","category":"精确射手步枪","tier":"","ammo":"","range":"中远距","summary":"M700加连发套件，中远距连射压制","pros":["连射容错高"],"cons":[],"roles":["烽火","战场"],"build":"枪管+中倍镜"},
+    {"id":"m250","name":"M250","category":"机枪","tier":"","ammo":"","range":"中距","summary":"夜战大坝首领赛伊德可能携带的重火力","pros":["持续火力压制"],"cons":["机动差"],"roles":["战场"],"build":"供弹与减振配件"},
+    {"id":"qjb201","name":"QJB201","category":"机枪","tier":"","ammo":"","range":"中距","summary":"首领武器线机枪，另有风怒供弹套件","pros":["供弹套件强化"],"cons":[],"roles":["战场"],"build":"走QJB风怒供弹套件方向"},
+    {"id":"aa12","name":"AA-12","category":"霰弹枪","tier":"","ammo":"","range":"近距","summary":"S11新增全自动霰弹，楼内清房有奇效","pros":["全自动泼洒，清房快"],"cons":["远距无力"],"roles":["烽火"],"build":"扩容+收束配件"},
+    {"id":"93r","name":"93R","category":"手枪","tier":"","ammo":"","range":"近距","summary":"S11手枪套件，可切换三连发形态","pros":["三连发补枪"],"cons":[],"roles":["烽火","战场"],"build":"三连发形态切换，保底精准化"},
+    {"id":"revolver-357","name":".357左轮","category":"手枪","tier":"","ammo":".357","range":"中距","summary":"潮汐监狱首领渡鸦专属，缴获即高价值","pros":["单发威胁极高"],"cons":["容错低"],"roles":["烽火"],"build":""},
+    {"id":"m4a1","name":"M4A1","category":"突击步枪","tier":"","ammo":"5.56","range":"中距","summary":"主流突击步枪（站内未收录参数）","pros":[],"cons":[],"roles":["烽火","战场"],"build":"消音+握把压稳"},
+    {"id":"awm","name":"AWM","category":"狙击枪","tier":"","ammo":"","range":"远距","summary":"主流栓动狙击（站内未收录参数）","pros":[],"cons":["栓动容错低"],"roles":["烽火"],"build":"枪管+高倍镜"},
+    {"id":"pkm","name":"PKM","category":"机枪","tier":"","ammo":"","range":"中距","summary":"主流机枪（站内未收录参数）","pros":[],"cons":[],"roles":["战场"],"build":"减振+供弹"}
+  ],
+
+  "maps": [
+    {"id":"zero-dam","name":"零号大坝","mode":"烽火地带","difficulty":"普通 / 机密 / 夜战（永夜）","summary":"固定 2 个大保险箱 + 2 台骇客电脑，确定性收益基本盘","areas":[{"name":"行政楼","desc":"赛伊德刷新、拉闸电闸、金库线核心"},{"name":"大变电站","desc":"另一个拉闸撤离点"},{"name":"维修通道","desc":"需丢弃背包的条件撤离"},{"name":"坝顶","desc":"负重低于 50/30 千克才能撤离"},{"name":"金库","desc":"破壁者与硬通货合同目标"}],"routes":"普通局外围搜刮→小保险箱→随机点撤离；机密局转行政楼攻坚","extraction":["常规点停留 10 秒","维修通道需丢背包","坝顶负重低于 50/30 千克","行政楼、大变电站拉闸后等 3 分钟","付费普通 1 万、机密 4 万，4 人缴满关闭"],"loot":"固定 2 大保险箱 + 2 台骇客电脑；电脑三位密码：圆点 1-5、横杠 6-0","boss":"卫队长官·赛伊德在行政楼；夜战可能携 M250/QJB201","tips":["硬通货开库 30 秒后毒气，进库前想好拿什么","大门被炸毁事件时金库区人流翻倍"]},
+    {"id":"longbow-valley","name":"长弓溪谷","mode":"烽火地带","difficulty":"普通 / 机密","summary":"S11 2.0 水域打通，机动图，还能钓鱼","areas":[{"name":"雷达站","desc":"首领雷斯刷新点之一"},{"name":"皇后酒店","desc":"另一刷新点，室内遭遇需拉距离"},{"name":"水域","desc":"水路机动通道与钓点"},{"name":"防空设施","desc":"铁穹行动骇入目标，高威胁区"}],"routes":"开局按出生点决定走水路或岸线，中期处理雷斯二选一","extraction":["列车：拉闸后 1 分钟开门，再等 3 分钟","常规点停留 10 秒","付费普通 1 万、机密 4 万"],"loot":"雷斯掉落与坠机残骸区；钓获可上架交易行","boss":"地狱黑鲨·雷斯，雷达站或皇后酒店，近战一击致命","tips":["拉闸不等于能走，全程约 4 分钟暴露窗口","雷达屏蔽区已移除，旧蹲点攻略作废","钓鱼需行动等级 17 级"]},
+    {"id":"brakkish","name":"巴克什","mode":"烽火地带","difficulty":"机密 / 绝密","summary":"机密 18.75 万、绝密 55 万，首领是一架直升机","areas":[{"name":"停机坪","desc":"庇护者行动解锁的专属撤离点"},{"name":"直升机巡逻区","desc":"开阔地带暴露在直升机火力线内"},{"name":"容器区","desc":"武器箱、服务器、医疗堆"}],"routes":"开局避开开阔巡逻线，容器区积累后再决定接哪条合同","extraction":["停机坪撤离需完成庇护者行动","常规 / 付费撤离（机密 4 万）"],"loot":"蓝鹰击毁掉落 + 庇护者行动奖励 + 常规容器","boss":"蓝鹰 HAVVK-64 直升机，全图机动，需集火击毁","tips":["听到旋翼声先找掩体","满包时别接合同，直接撤"]},
+    {"id":"space-base","name":"航天基地","mode":"烽火地带","difficulty":"机密 / 绝密","summary":"绝密门槛不低于 60 万，容器密度全图第一","areas":[{"name":"火箭区","desc":"飞升者与焰火双合同争夺核心"},{"name":"大保险箱区","desc":"5 个大保险箱，绝密再加 2 个"},{"name":"断桥","desc":"火箭坠毁事件后地形与通路重排"}],"routes":"先定目标（容器线 / 合同线 / 德穆兰线），再扫图或直奔火箭区","extraction":["飞升者行动：骇入火箭乘发射窗口撤离","S11 新增随机拉闸点","常规 / 付费撤离"],"loot":"9 到 11 个大保险箱 + 4 台骇客电脑，全图最高密度","boss":"安全总监·德穆兰，携两台自动战车，唯一人机编队首领","tips":["火箭坠毁先确认断桥影响哪条撤离路线","把战车拖进建筑区，分割本体与战车"]},
+    {"id":"prison","name":"潮汐监狱","mode":"烽火地带","difficulty":"室内近战","summary":"室内近战环境，首领近战命中直接处决","areas":[{"name":"走廊","desc":"保持中距离，卡拐角视野"},{"name":"房间","desc":"严禁与渡鸦近战互搏"}],"routes":"全程中距离，先清死囚护卫再打本体","extraction":["通用规则：常规 10 秒、拉闸、付费 4 人缴满关闭"],"loot":"渡鸦掉落的 .357 左轮本身即高价值缴获","boss":"堕落王子·渡鸦，.357 左轮 + 阿萨拉死囚护卫，近战命中直接处决","tips":["工程与支援在走廊收益极高","纯机动干员在室内可能吃处决"]},
+    {"id":"az3","name":"AZ3","mode":"烽火地带","difficulty":"辐射环境","summary":"带 2 级辐射负面，三大可钓水域之一","areas":[{"name":"辐射区","desc":"提前规划避开或穿越路线"},{"name":"水域","desc":"钓鱼收益线不受辐射影响"}],"routes":"三段式：水域钓鱼→交易行→撤离，快进快出","extraction":[],"loot":"钓获可上架交易行","boss":"","tips":["医疗与针剂按短时局配置","辐射 debuff 抬高常规搜打成本"]},
+    {"id":"ascension","name":"攀升","mode":"全面战场","difficulty":"经典攻防","summary":"四区攻防样本：滩头、山地、洞穴与尖塔平台，洞穴能坐电梯运坦克","areas":[{"name":"滩头","desc":"开阔登陆区，攻方开局冲击区，AA 车与火力压制"},{"name":"山地","desc":"纵深坡地，步兵拉锯带，狙击与侦察干员价值区"},{"name":"洞穴","desc":"地下通道系统，载具可乘电梯进入，守方坦克可偷袭"},{"name":"尖塔平台","desc":"制高点终局决战区，垂直控制权定胜负"}],"routes":"攻方载具开路 + 步兵跟进；洞穴与 D 区提前安排工程与支援","extraction":["D 区无法部署载具，需用积分呼叫火炮 / 导弹火力","守方 B 阶段坦克在电梯车库刷新"],"loot":"","boss":"","tips":["攻方别在滩头挤成一团，分两路展开","守方卡电梯车库与山地坡地"]},
+    {"id":"embers","name":"烬区","mode":"全面战场","difficulty":"巷战图","summary":"三区巷战：岩下村、贫民窟营地、军需仓库与办公室","areas":[{"name":"岩下村","desc":"村落巷道，近距遭遇战高频区"},{"name":"临时营地与贫民窟","desc":"密集建筑群，工程干员主场"},{"name":"军需仓库与办公室","desc":"室内据点，终局争夺核心"}],"routes":"建筑楼层控制权是核心，工程封锁 + 侦察透墙收益最高","extraction":[],"loot":"","boss":"","tips":["装甲载具在巷道机动受限，步兵是主角","霰弹与冲锋枪在这里最好用"]},
+    {"id":"critical-point","name":"临界点","mode":"全面战场","difficulty":"港口城市","summary":"三区港口城市：市中心、疏散通道、监控区与气象室","areas":[{"name":"市中心","desc":"城区开阔与建筑混合，载具与步兵混编推进"},{"name":"疏散通道","desc":"联通性通道，转点与截击的咽喉"},{"name":"监控区与气象室","desc":"高层监控设施，制高点与视野争夺"}],"routes":"控制疏散通道的一方掌握战场节奏","extraction":[],"loot":"","boss":"","tips":["两栖载具（AAV、突击艇）有登场空间","高层的监控视野决定中期节奏"]},
+    {"id":"moga","name":"摩格旧城区","mode":"全面战场","difficulty":"S11 新图","summary":"车队突围机制为核心，决战阶段有黑鹰直升机编队支援","areas":[{"name":"车队突围线","desc":"载具编队本身就是攻防主体"},{"name":"城区据点","desc":"步坦协同推进的街区战场"},{"name":"决战区","desc":"黑鹰直升机编队支援 + 拖拽救援"}],"routes":"把「载具刷新博弈」放大到车队层面：步坦协同 → 车队协同","extraction":[],"loot":"","boss":"","tips":["S11 实装拖拽救援，把倒地队友拖进掩体再救","车队被打停就立刻转步兵据点"]}
+  ],
+
+  "modes": [
+    {"id":"hazards","name":"烽火地带","type":"搜打撤","team":"最多 3 人","summary":"携装备入场，撤离才结算，阵亡掉随身物资","loop":"入场→搜刮→交战或避战→撤离→结算","tips":["安全箱内物资撤离失败也保留","撤离优先于多搜一间房"]},
+    {"id":"warfare","name":"全面战场","type":"大规模多人战场","team":"24v24 / 32v32（口径不一）","summary":"复活不掉装备，可放心练枪练载具","loop":"占点与救援攒个人积分→呼叫战地支援→按积分排名发奖","tips":["积分优先于人头","坦克要步坦协同，别单人开进空旷区","S11 实装拖拽救援"]},
+    {"id":"dark-tide","name":"黑潮爆破","type":"5v5 回合制攻防爆破","team":"5v5","summary":"S11 新玩法，Beta 2026-09-27 上线","loop":"回合制攻防爆破，保留改枪、干员技能与经济机制","tips":["烽火与战场的技能配装知识可直接复用","有独立荣誉印记体系"]},
+    {"id":"red-rat","name":"红鼠窝竞技场","type":"3v3 竞技","team":"3v3","summary":"小图短回合，练干员对抗与三人配合","loop":"短回合高频次纯对抗，无搜打撤经济","tips":["练干员对抗细节首选","和固定小队打磨三人配合"]},
+    {"id":"black-hawk","name":"黑鹰坠落","type":"单人 / 合作战役","team":"单人 / 合作","summary":"1993 年索马里冲突题材战役 DLC，UE5 制作","loop":"线性剧情关卡，不涉及搜打撤经济","tips":["2025-02-21 PC 端上线","适合先熟悉世界观与枪械手感"]}
+  ],
+
+  "economy": {
+    "currency": [
+      {"name":"哈夫币","use":"局内基础货币：交易行结算、付费撤离、计量战备门槛"},
+      {"name":"三角币","use":"充值货币，用于市场与商城"},
+      {"name":"三角券","use":"通行证与市场产出，买曼德尔砖与外观"},
+      {"name":"限时三角券","use":"限时活动货币，用于活动兑换"}
+    ],
+    "entries": [
+      {"map":"零号大坝·机密","cost":"11.25 万"},
+      {"map":"长弓溪谷·机密","cost":"11.25 万"},
+      {"map":"巴克什·机密","cost":"18.75 万"},
+      {"map":"巴克什·绝密","cost":"55 万"},
+      {"map":"航天基地·绝密","cost":"不低于 60 万"},
+      {"map":"付费撤离·普通","cost":"1 万"},
+      {"map":"付费撤离·机密","cost":"4 万"}
+    ],
+    "tips": [
+      "战备预算永远跟入场门槛和输得起程度走",
+      "曼德尔砖是本位资产：局内护送破译，或大战场周结前 20%",
+      "包内价值明显超过撤离费时，果断买付费撤离"
+    ]
+  },
+
+  "checklist": [
+    "先去训练场免费熟悉枪械手感与干员技能",
+    "首周主打零号大坝普通难度，人机压力小",
+    "领齐四名初始干员，签到达 4 天拿威龙",
+    "搜到好东西先进安全箱，别放背包",
+    "常规撤离点停留 10 秒，进点前必须清场",
+    "入场就定主撤离点与备用点两条路线",
+    "按地图门槛配弹药等级，别带低级弹进机密",
+    "止血带、医疗包、手术包各带一份",
+    "满包先撤离，不要贪最后一间房",
+    "全面战场复活不掉装备，适合练枪与载具"
+  ],
+
+  "faq": [
+    {"q":"这游戏怎么赚钱？","a":"撤离带出价值大于入场投入就盈利，固定容器与首领是主力，曼德尔砖和钓鱼是额外收益线。","tags":["赚钱","哈夫币"]},
+    {"q":"安全箱能保住什么？","a":"撤离失败也保留箱内物资；武器配件、曼德尔砖、局内针剂与审判卡不能放。","tags":["安全箱","保险"]},
+    {"q":"撤离点有哪几类？","a":"常规点停留 10 秒；条件点；随机点仅普通难度；拉闸点等 3 分钟；付费点普通 1 万机密 4 万。","tags":["撤离点"]},
+    {"q":"被秒怎么办？","a":"别站开阔地，先找掩体；银翼被瞄准时屏幕亮边可预警；高门槛局先配够护甲与弹药。","tags":["被秒","生存"]},
+    {"q":"模式怎么选？","a":"练枪去训练场或 1v1 单挑房，赚钱打烽火地带普通大坝，想纯对抗去红鼠窝或黑潮爆破。","tags":["模式"]},
+    {"q":"新手该先打哪张图？","a":"零号大坝普通难度，门槛最低、撤离点结构最清晰，练熟再上机密。","tags":["新手","地图"]},
+    {"q":"配枪怎么配？","a":"先定弹药等级，再定射程，最后调手感；建筑图牺牲射程换机动，开阔图枪管与瞄具拉满。","tags":["配枪","改装"]},
+    {"q":"枪打不穿甲怎么办？","a":"升级弹药等级。高级弹打低级甲是浪费，低级弹打高级甲基本白给。","tags":["弹药","破甲"]},
+    {"q":"干员怎么解锁最快？","a":"先用初始四人；威龙签到 4 天，蝶与旅人走通行证免费档，蛊是通行证 15 级。","tags":["干员","解锁"]},
+    {"q":"首领打不过怎么办？","a":"先清随从再打本体，保持中距离；渡鸦与雷斯的近战命中会直接处决，别贴脸。","tags":["首领","boss"]},
+    {"q":"曼德尔砖怎么拿和变现？","a":"局内拾取后护送破译约 4 分钟再带出，或大战场周结前 20%；带出后扫皮肤或出售。","tags":["曼德尔砖","变现"]},
+    {"q":"单排还是开黑？","a":"单排选疾风这类高容错干员；开黑三人队配突击 + 支援 + 侦察，支援位基本必带。","tags":["单排","开黑"]},
+    {"q":"钓鱼值得玩吗？","a":"值得。17 级解锁，三图水域可钓，钓获能上交易行换哈夫币，是零战斗收益线。","tags":["钓鱼","休闲"]},
+    {"q":"掉线或设备差异影响大吗？","a":"先排查网络与设置；跨区玩建议加速器选就近节点，帧率优先保稳定。","tags":["掉线","平台"]}
+  ]
+};
+
+</script>
+<script>
+/* ==========================================================================
+   《三角洲行动》攻略助手 — 应用逻辑（纯前端 / 离线可用 / 无依赖）
+   数据来源：data.js 暴露的 window.DF_DATA
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* ============================ 基础工具 ============================ */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const arr = (v) => (Array.isArray(v) ? v.filter((x) => x != null && x !== '') : []);
+  const clamp = (n, min, max) => Math.max(min === undefined ? 0 : min, Math.min(max === undefined ? 100 : max, n));
+  const normalize = (s) => String(s == null ? '' : s).toLowerCase().replace(/[\s\u3000，。、；：？！“”‘’（）《》【】,.;:?!"'`~@#$%^&*+=|\\/_\-—…·]/g, '');
+  const uniq = (list) => Array.from(new Set(list));
+
+  /* ============================ 图标 ============================ */
+  const I = {
+    chat: '<path d="M21 11.5a7.8 7.8 0 0 1-8 7.6H8l-4 2.4V11.5A7.8 7.8 0 0 1 12 4a7.8 7.8 0 0 1 9 7.5Z"/><path d="M8.5 11.5h7M8.5 8.5h4"/>',
+    user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.6 20.2a7.4 7.4 0 0 1 14.8 0"/>',
+    weapons: '<circle cx="12" cy="12" r="7.2"/><path d="M12 2.4v3.2M12 18.4v3.2M2.4 12h3.2M18.4 12h3.2"/><circle cx="12" cy="12" r="1.6"/>',
+    map: '<path d="m9 4.2-6 2.4v13.2l6-2.4 6 2.4 6-2.4V3.6l-6 2.4-6-2.4Z"/><path d="M9 4.2v13.2M15 6.6v13.2"/>',
+    mode: '<path d="M6 21V3.6"/><path d="M6 4.4h12l-2.2 3.6L18 11.6H6"/>',
+    wrench: '<path d="M4 21v-6.5M4 10.5V3M12 21v-8M12 9V3M20 21v-4.5M20 12.5V3"/><circle cx="4" cy="12.2" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="20" cy="14.5" r="2"/>',
+    book: '<path d="M4.5 4.5h6A2.5 2.5 0 0 1 13 7v13a2.5 2.5 0 0 0-2.5-2.5h-6Z"/><path d="M19.5 4.5h-6A2.5 2.5 0 0 0 11 7v13a2.5 2.5 0 0 1 2.5-2.5h6Z"/>',
+    coin: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7v10M9.2 9.6h4.4a2.1 2.1 0 0 1 0 4.2H9.2"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>',
+    send: '<path d="M4.5 12h14M13 6.5 19 12l-6 5.5"/>',
+    arrow: '<path d="M5 12h13M12.5 5.5 19 12l-6.5 6.5"/>',
+    shield: '<path d="M12 3.2 5 6v6c0 4.4 3 7.4 7 8.8 4-1.4 7-4.4 7-8.8V6l-7-2.8Z"/><path d="m9.2 12 2 2 3.6-4"/>',
+    target: '<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
+    chatSq: '<path d="M4 5.5h16v11H9.5L5 20v-3.5H4Z"/>',
+    bolt: '<path d="M13.5 3 5.5 13.5h5L10 21l8-10.5h-5Z"/>',
+  };
+  const ico = (name, cls) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="' + (cls || '') + '">' + (I[name] || '') + '</svg>';
+
+  /* ============================ 数据规整 ============================ */
+  const RAW = window.DF_DATA || {};
+  const DB = {
+    meta: RAW.meta || {},
+    operators: arr(RAW.operators).map((o) => ({
+      id: o.id || normalize(o.name), name: o.name || '未命名', realName: o.realName || '',
+      role: o.role || '未分类', difficulty: Number(o.difficulty) || 3, tags: arr(o.tags), unlock: o.unlock || '',
+      summary: o.summary || '', skills: arr(o.skills), playstyle: arr(o.playstyle), tips: arr(o.tips),
+      counters: o.counters || '', synergy: o.synergy || '', modeFit: o.modeFit || {}, build: o.build || '',
+    })),
+    weapons: arr(RAW.weapons).map((w) => ({
+      id: w.id || normalize(w.name), name: w.name || '未命名', category: w.category || '其他', tier: w.tier || '',
+      ammo: w.ammo || '', range: w.range || '', summary: w.summary || '', pros: arr(w.pros), cons: arr(w.cons),
+      roles: arr(w.roles), build: w.build || '',
+    })),
+    maps: arr(RAW.maps).map((m) => ({
+      id: m.id || normalize(m.name), name: m.name || '未命名', mode: m.mode || '烽火地带', difficulty: m.difficulty || '',
+      summary: m.summary || '', areas: arr(m.areas), routes: m.routes || '', extraction: arr(m.extraction),
+      loot: m.loot || '', boss: m.boss || '', tips: arr(m.tips),
+    })),
+    modes: arr(RAW.modes).map((m) => ({
+      id: m.id || normalize(m.name), name: m.name || '未命名', type: m.type || '', team: m.team || '',
+      summary: m.summary || '', loop: m.loop || '', tips: arr(m.tips),
+    })),
+    economy: {
+      currency: arr(RAW.economy && RAW.economy.currency),
+      entries: arr(RAW.economy && RAW.economy.entries),
+      tips: arr(RAW.economy && RAW.economy.tips),
+    },
+    checklist: arr(RAW.checklist),
+    faq: arr(RAW.faq),
+  };
+  const META = DB.meta || {};
+  const SEASON = META.season || 'S11「群星」';
+
+  /* ============================ 常量 ============================ */
+  const SECTIONS = [
+    { id: 'home', title: '作战助手', group: '助手', icon: 'chat' },
+    { id: 'operators', title: '干员图鉴', group: '资料库', icon: 'user' },
+    { id: 'weapons', title: '武器库', group: '资料库', icon: 'weapons' },
+    { id: 'maps', title: '地图攻略', group: '资料库', icon: 'map' },
+    { id: 'modes', title: '模式玩法', group: '资料库', icon: 'mode' },
+    { id: 'loadout', title: '改枪配装', group: '工具', icon: 'wrench' },
+    { id: 'beginner', title: '新手学院', group: '进阶', icon: 'book' },
+    { id: 'economy', title: '经济与撤离', group: '进阶', icon: 'coin' },
+  ];
+  const ROLE_META = {
+    '突击': { cls: 'assault', color: '#ff6b4a', bg: 'rgba(255,107,74,.12)', desc: '突破 / 正面火力' },
+    '支援': { cls: 'support', color: '#4ec98b', bg: 'rgba(78,201,139,.12)', desc: '治疗 / 团队续航' },
+    '工程': { cls: 'engineer', color: '#f0a22e', bg: 'rgba(240,162,46,.12)', desc: '工事 / 反载具' },
+    '侦察': { cls: 'recon', color: '#48b7d8', bg: 'rgba(72,183,216,.12)', desc: '信息 / 视野压制' },
+  };
+  const ROLE_ORDER = ['突击', '支援', '工程', '侦察'];
+  const roleMeta = (r) => ROLE_META[r] || { cls: 'neutral', color: '#9aa6b4', bg: 'rgba(255,255,255,.06)', desc: '特殊定位' };
+  const roleBadge = (r) => {
+    const m = roleMeta(r);
+    return '<span class="badge badge-' + m.cls + '">' + esc(r) + '</span>';
+  };
+  const fitWidth = (v) => clamp((Number(v) || 0) * 20, 4, 100) + '%';
+
+  const state = { tab: 'home', opFilter: '全部', wpFilter: '全部', mapFilter: '全部' };
+
+  /* ============================ 导航 / 路由 ============================ */
+  function buildNav() {
+    let html = '';
+    let lastGroup = '';
+    SECTIONS.forEach((s, i) => {
+      if (s.group !== lastGroup) { html += '<div class="nav-group-title">' + esc(s.group) + '</div>'; lastGroup = s.group; }
+      const active = state.tab === s.id ? ' active' : '';
+      html += '<button class="nav-item' + active + '" data-act="go" data-val="' + s.id + '" title="' + esc(s.title) + '（' + (i + 1) + '）">' +
+        '<span class="ico">' + ico(s.icon) + '</span><span class="lbl">' + esc(s.title) + '</span><span class="kbd">' + (i + 1) + '</span></button>';
+    });
+    return html;
+  }
+  function sectionOf(id) { return SECTIONS.filter((s) => s.id === id)[0] || SECTIONS[0]; }
+  function go(id) {
+    if (state.tab === id) { render(); return; }
+    location.hash = '#/' + id;
+  }
+  function route() {
+    const m = /^#\/?([\w-]+)/.exec(location.hash || '');
+    const id = m && SECTIONS.some((s) => s.id === m[1]) ? m[1] : 'home';
+    state.tab = id;
+    render();
+  }
+  function render() {
+    const sec = sectionOf(state.tab);
+    $('#crumbGroup').textContent = sec.group;
+    $('#crumbTitle').textContent = sec.title;
+    $('#nav').innerHTML = buildNav();
+    const view = $('#view');
+    view.className = 'view' + (state.tab === 'chat' || state.tab === 'home' ? ' chat-view' : '');
+    view.innerHTML = (VIEWS[state.tab] || VIEWS.home)();
+    const after = AFTER[state.tab];
+    if (after) after();
+    if (state.tab === 'home') scrollChat(); else view.scrollTop = 0;
+  }
+
+  /* ============================ 通用片段 ============================ */
+  const sectionHead = (title, sub, extra) =>
+    '<div class="section-head"><div><div class="section-title">' + esc(title) +
+    (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</div></div>' +
+    (extra ? '<div class="section-sub">' + extra + '</div>' : '') + '</div>';
+
+  const disclaimerHTML = (source) =>
+    '<div class="disclaimer"><b>⚠ 数据说明</b><br>' +
+    '本助手收录的干员 / 武器 / 地图 / 经济数据整理自公开攻略资料，按 <b>' + esc(SEASON) + '</b> 版本口径编写，仅供思路参考。' +
+    '游戏每赛季会调整数值、机制与地图，具体以游戏内实测为准。' +
+    (source ? '<br>资料参考：' + esc(source) + '。' : '') +
+    '</div>';
+
+  const emptyHTML = (text) => '<div class="empty">' + esc(text || '暂无数据') + '</div>';
+
+  /* ============================ 视图：作战助手 ============================ */
+  function viewHome() {
+    const chips = [
+      '新手怎么快速上手？', '零号大坝怎么撤离最稳？', '红狼怎么玩？', '哪把突击步枪好用？',
+      '机密局怎么配枪？', '怎么赚钱不破产？', '全面战场新手玩什么？', '蜂医和露娜怎么选？',
+    ];
+    return '<div class="chat-shell">' +
+      '<div class="chat-log" id="chatLog"><div class="chat-log-inner" id="chatInner"></div></div>' +
+      '<div class="chat-compose"><div class="compose-inner">' +
+      '<div class="suggest-row" id="suggestRow">' + chips.map((c) => '<button class="chip" data-act="ask" data-val="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' +
+      '<div class="composer">' +
+      '<textarea id="chatInput" rows="1" placeholder="问我任何《三角洲行动》的问题，例如：新手怎么赚钱？红狼怎么玩？" aria-label="提问输入框"></textarea>' +
+      '<button class="send-btn" id="sendBtn" aria-label="发送问题">' + ico('send') + '</button>' +
+      '</div>' +
+      '<div class="compose-hint"><span>Enter 发送 · Shift + Enter 换行</span><span id="hintStatus">离线知识库 · 无需联网</span></div>' +
+      '</div></div></div>';
+  }
+
+  const chat = { msgs: [], busy: false };
+  function welcomeHTML() {
+    const facts = [
+      [String(DB.operators.length), '名干员档案'],
+      [String(DB.weapons.length), '把主流枪械'],
+      [String(DB.maps.length), '张地图要点'],
+      [String(DB.modes.length), '种玩法模式'],
+    ];
+    return '<div class="welcome">' +
+      '<div class="hero-kicker">● OFFLINE TACTICAL ASSISTANT</div>' +
+      '<h2>作战之前，先问一句。</h2>' +
+      '<p>我是《三角洲行动》离线攻略助手。当前按 <span class="hl">' + esc(SEASON) + '</span> 版本收录干员定位、枪械取舍、地图思路、撤离与经济机制。' +
+      '你可以直接问「新手怎么赚钱」「红狼怎么玩」「机密怎么配枪」，也可以点下方快捷问题。</p>' +
+      '<div class="facts">' + facts.map((f) => '<div class="fact"><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span></div>').join('') + '</div>' +
+      '</div>';
+  }
+  function renderChatLog() {
+    const inner = $('#chatInner');
+    if (!inner) return;
+    let html = chat.msgs.map((m) => {
+      if (m.role === 'user') {
+        return '<div class="msg user"><div class="avatar user">你</div><div class="bubble">' + esc(m.text).replace(/\n/g, '<br>') + '</div></div>';
+      }
+      return '<div class="msg"><div class="avatar">Δ</div><div class="bubble' + (m.wide ? ' wide' : '') + '">' + m.html + '</div></div>';
+    }).join('');
+    if (chat.busy) {
+      html += '<div class="msg"><div class="avatar">Δ</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span> <span class="muted">正在检索攻略库…</span></div></div>';
+    }
+    inner.innerHTML = html;
+    scrollChat();
+  }
+  function scrollChat() {
+    const log = $('#chatLog');
+    if (log) log.scrollTop = log.scrollHeight;
+  }
+  function afterHome() {
+    if (!chat.msgs.length) chat.msgs.push({ role: 'assistant', html: welcomeHTML(), wide: true });
+    renderChatLog();
+    const input = $('#chatInput');
+    if (input) {
+      input.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitChat(); }
+      });
+    }
+    const send = $('#sendBtn');
+    if (send) send.addEventListener('click', submitChat);
+  }
+  function submitChat() {
+    const input = $('#chatInput');
+    if (!input || chat.busy) return;
+    const text = input.value.trim();
+    if (!text) return;
+    ask(text);
+  }
+  function ask(text) {
+    if (chat.busy) return;
+    chat.msgs.push({ role: 'user', text: text });
+    chat.busy = true;
+    renderChatLog();
+    const input = $('#chatInput');
+    if (input) input.value = '';
+    window.setTimeout(function () {
+      let html;
+      try {
+        html = answerFor(text);
+      } catch (err) {
+        html = '<p>刚才的检索卡住了，换个说法再问一次？也可以点下面的快捷问题。</p>';
+        if (window.console) console.error(err);
+      }
+      chat.msgs.push({ role: 'assistant', html: html });
+      chat.busy = false;
+      renderChatLog();
+    }, 380);
+  }
+
+  /* ============================ 视图：干员 ============================ */
+  function viewOperators() {
+    const roles = uniq(DB.operators.map((o) => o.role)).sort((a, b) => ROLE_ORDER.indexOf(a) - ROLE_ORDER.indexOf(b));
+    const filters = ['全部'].concat(roles);
+    const list = state.opFilter === '全部' ? DB.operators : DB.operators.filter((o) => o.role === state.opFilter);
+    let html = '<div class="view-inner">' +
+      sectionHead('干员图鉴', '共 ' + DB.operators.length + ' 名 · 定位 / 技能 / 打法 / 模式适配', '点卡片查看完整档案') +
+      '<div class="chip-row">' + filters.map((r) => '<button class="chip' + (state.opFilter === r ? ' on' : '') + '" data-act="filter-op" data-val="' + esc(r) + '">' + esc(r) + '</button>').join('') + '</div>' +
+      '<div class="grid grid-3" style="margin-top:16px">';
+    if (!list.length) html += emptyHTML('没有符合筛选条件的干员');
+    list.forEach((o) => {
+      const m = roleMeta(o.role);
+      const fit = o.modeFit || {};
+      html += '<article class="card clickable op-card corner-frame" data-act="open-op" data-id="' + esc(o.id) + '">' +
+        '<div class="op-top">' +
+        '<div class="op-emblem" style="color:' + m.color + ';background:' + m.bg + ';border-color:' + m.color + '55">' + esc(String(o.name).slice(0, 1)) + '</div>' +
+        '<div class="op-name"><b>' + esc(o.name) + '</b><span>' + esc(o.realName || '代号干员') + '</span></div>' +
+        '<div style="margin-left:auto">' + roleBadge(o.role) + '</div>' +
+        '</div>' +
+        '<p class="op-summary">' + esc(o.summary) + '</p>' +
+        '<div class="tag-line">' + o.tags.slice(0, 3).map((t) => '<span class="badge badge-neutral">' + esc(t) + '</span>').join('') + '</div>' +
+        '<div class="op-fit">' +
+        '<div class="fit-item"><div class="fit-label"><span>烽火地带</span><b>' + (Number(fit['烽火']) || 0) + '/5</b></div><div class="bar"><i style="width:' + fitWidth(fit['烽火']) + '"></i></div></div>' +
+        '<div class="fit-item"><div class="fit-label"><span>全面战场</span><b>' + (Number(fit['战场']) || 0) + '/5</b></div><div class="bar"><i style="width:' + fitWidth(fit['战场']) + '"></i></div></div>' +
+        '</div></article>';
+    });
+    html += '</div>' + disclaimerHTML(META.source) + '</div>';
+    return html;
+  }
+
+  /* ============================ 视图：武器 ============================ */
+  function viewWeapons() {
+    const cats = uniq(DB.weapons.map((w) => w.category));
+    const filters = ['全部'].concat(cats);
+    const list = state.wpFilter === '全部' ? DB.weapons : DB.weapons.filter((w) => w.category === state.wpFilter);
+    let html = '<div class="view-inner">' +
+      sectionHead('武器库', '共 ' + DB.weapons.length + ' 把 · 定位 / 优缺点 / 改装方向', '数值随赛季调整，以实测为准') +
+      '<div class="chip-row">' + filters.map((c) => '<button class="chip' + (state.wpFilter === c ? ' on' : '') + '" data-act="filter-wp" data-val="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' +
+      '<div class="grid grid-3" style="margin-top:16px">';
+    if (!list.length) html += emptyHTML('没有符合筛选条件的武器');
+    list.forEach((w) => {
+      html += '<article class="card clickable wp-card" data-act="open-wp" data-id="' + esc(w.id) + '">' +
+        '<div class="wp-head"><div><b>' + esc(w.name) + '</b><small>' + esc(w.category) + (w.ammo ? ' · ' + esc(w.ammo) : '') + '</small></div>' +
+        (w.tier ? '<span class="badge badge-amber">' + esc(w.tier) + '</span>' : '') + '</div>' +
+        '<p class="wp-summary">' + esc(w.summary) + '</p>' +
+        '<div class="wp-cols">' +
+        '<div><h5>优势</h5><ul>' + (w.pros.length ? w.pros.slice(0, 3).map((p) => '<li>' + esc(p) + '</li>').join('') : '<li class="muted">—</li>') + '</ul></div>' +
+        '<div><h5>短板</h5><ul>' + (w.cons.length ? w.cons.slice(0, 3).map((p) => '<li>' + esc(p) + '</li>').join('') : '<li class="muted">—</li>') + '</ul></div>' +
+        '</div>' +
+        '<div class="wp-foot"><span>' + (w.roles.length ? '适用于 ' + esc(w.roles.join(' / ')) : '全模式') + '</span><span class="mono">' + esc(w.range || '') + '</span></div>' +
+        '</article>';
+    });
+    html += '</div>' + disclaimerHTML(META.source) + '</div>';
+    return html;
+  }
+
+  /* ============================ 视图：地图 ============================ */
+  function viewMaps() {
+    const modes = uniq(DB.maps.map((m) => m.mode));
+    const filters = ['全部'].concat(modes);
+    const list = state.mapFilter === '全部' ? DB.maps : DB.maps.filter((m) => m.mode === state.mapFilter);
+    let html = '<div class="view-inner">' +
+      sectionHead('地图攻略', '共 ' + DB.maps.length + ' 张 · 分区 / 路线 / 撤离 / 首领', '撤离与经济机制见「经济与撤离」') +
+      '<div class="chip-row">' + filters.map((c) => '<button class="chip' + (state.mapFilter === c ? ' on' : '') + '" data-act="filter-map" data-val="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' +
+      '<div class="grid grid-2" style="margin-top:16px">';
+    if (!list.length) html += emptyHTML('没有符合筛选条件的地图');
+    list.forEach((m) => {
+      html += '<article class="card clickable map-card" data-act="open-map" data-id="' + esc(m.id) + '">' +
+        '<div class="map-visual"><div class="map-glyph">' + esc(m.mode.indexOf('战场') >= 0 ? 'WARFARE // 24v24' : 'EXTRACTION // PvPvE') + '</div>' +
+        '<div class="map-name">' + esc(m.name) + '<small>' + esc(m.difficulty || m.mode) + '</small></div></div>' +
+        '<p class="wp-summary">' + esc(m.summary) + '</p>' +
+        '<div class="map-areas">' + m.areas.slice(0, 3).map((a) => '<div class="map-area"><span class="dot"></span><span><b>' + esc(a.name) + '</b> · ' + esc(a.desc) + '</span></div>').join('') + '</div>' +
+        (m.tips.length ? '<div class="map-tip">' + ico('bolt') + '<span>' + esc(m.tips[0]) + '</span></div>' : '') +
+        '</article>';
+    });
+    html += '</div>' + disclaimerHTML(META.source) + '</div>';
+    return html;
+  }
+
+  /* ============================ 视图：模式 ============================ */
+  function viewModes() {
+    let html = '<div class="view-inner">' + sectionHead('模式玩法', '共 ' + DB.modes.length + ' 种 · 核心循环 / 组队规模 / 上手建议', '选对模式比练枪更重要') +
+      '<div class="grid grid-3">';
+    DB.modes.forEach((m) => {
+      const code = (m.name || '').slice(0, 2);
+      html += '<article class="card clickable mode-card" data-act="open-mode" data-id="' + esc(m.id) + '">' +
+        '<div class="mode-title"><div class="mode-icon">' + esc(code) + '</div><div><b>' + esc(m.name) + '</b><div class="section-sub">' + esc(m.type) + (m.team ? ' · ' + esc(m.team) : '') + '</div></div></div>' +
+        '<p class="wp-summary">' + esc(m.summary) + '</p>' +
+        (m.loop ? '<div class="mode-loop">' + esc(m.loop) + '</div>' : '') +
+        (m.tips.length ? '<div class="tag-line">' + m.tips.slice(0, 2).map((t) => '<span class="badge badge-neutral">' + esc(t.length > 16 ? t.slice(0, 16) + '…' : t) + '</span>').join('') + '</div>' : '') +
+        '</article>';
+    });
+    html += '</div>' + disclaimerHTML(META.source) + '</div>';
+    return html;
+  }
+
+  /* ============================ 改枪配装 ============================ */
+  const LOADOUT_CATS = {
+    '突击步枪': { dmg: 62, rpm: 68, acc: 64, ctrl: 58, mob: 62, rng: 62 },
+    '冲锋枪': { dmg: 47, rpm: 84, acc: 52, ctrl: 50, mob: 84, rng: 38 },
+    '狙击枪': { dmg: 96, rpm: 24, acc: 92, ctrl: 44, mob: 38, rng: 96 },
+    '栓动狙击枪': { dmg: 96, rpm: 24, acc: 92, ctrl: 44, mob: 38, rng: 96 },
+    '精确射手步枪': { dmg: 80, rpm: 44, acc: 83, ctrl: 50, mob: 54, rng: 83 },
+    '霰弹枪': { dmg: 90, rpm: 52, acc: 34, ctrl: 38, mob: 70, rng: 24 },
+    '机枪': { dmg: 70, rpm: 76, acc: 62, ctrl: 40, mob: 32, rng: 70 },
+    '手枪': { dmg: 44, rpm: 60, acc: 55, ctrl: 52, mob: 92, rng: 34 },
+    '其他': { dmg: 60, rpm: 60, acc: 60, ctrl: 55, mob: 60, rng: 55 },
+  };
+  const STAT_META = [
+    ['dmg', '伤害'], ['rpm', '射速'], ['acc', '精准'], ['ctrl', '控制'], ['mob', '机动'], ['rng', '射程'],
+  ];
+  const ATTACH = {
+    muzzle: {
+      label: '枪口', options: [
+        { id: 'none', name: '不装枪口', d: {} },
+        { id: 'brake', name: '制退器', d: { ctrl: 8, rng: 2, mob: -3 } },
+        { id: 'comp', name: '补偿器', d: { ctrl: 7, mob: -2 } },
+        { id: 'flash', name: '消焰器', d: { ctrl: 4, mob: -1 } },
+        { id: 'supp', name: '消音器', d: { dmg: -2, rng: -4, ctrl: 2 } },
+      ],
+    },
+    grip: {
+      label: '握把', options: [
+        { id: 'none', name: '不装握把', d: {} },
+        { id: 'vertical', name: '垂直握把', d: { ctrl: 7, mob: -2 } },
+        { id: 'angled', name: '三角握把', d: { ctrl: 2, mob: 5 } },
+        { id: 'laser', name: '战术激光', d: { acc: 4, mob: 3 } },
+        { id: 'light', name: '轻量护木', d: { acc: 5, mob: 2, ctrl: -2 } },
+      ],
+    },
+    mag: {
+      label: '弹匣', options: [
+        { id: 'none', name: '标准弹匣', d: {} },
+        { id: 'ext', name: '扩容弹匣', d: { ctrl: 2, mob: -4 } },
+        { id: 'quick', name: '快拔弹匣', d: { mob: 3, acc: -1 } },
+        { id: 'light', name: '轻量弹匣', d: { mob: 5, dmg: -1 } },
+      ],
+    },
+    stock: {
+      label: '枪托', options: [
+        { id: 'none', name: '不装枪托', d: { mob: 2 } },
+        { id: 'tac', name: '战术枪托', d: { ctrl: 6, acc: 2, mob: -2 } },
+        { id: 'light', name: '轻量枪托', d: { mob: 6, ctrl: -3 } },
+        { id: 'heavy', name: '重型枪托', d: { ctrl: 9, acc: 2, mob: -5 } },
+      ],
+    },
+    sight: {
+      label: '瞄具', options: [
+        { id: 'iron', name: '机瞄', d: { mob: 2 } },
+        { id: 'reddot', name: '红点', d: { acc: 3, mob: 1 } },
+        { id: 'x15', name: '1.5 倍镜', d: { acc: 5, rng: 2, mob: -1 } },
+        { id: 'x4', name: '4 倍镜', d: { rng: 7, acc: 4, mob: -3 } },
+      ],
+    },
+  };
+  const PRESETS = [
+    { id: 'rush', name: '近战突击', desc: '贴脸压制，先手制人', slots: { muzzle: 'flash', grip: 'angled', mag: 'quick', stock: 'light', sight: 'reddot' } },
+    { id: 'balanced', name: '中距均衡', desc: '万金油，全距离能打', slots: { muzzle: 'brake', grip: 'vertical', mag: 'none', stock: 'tac', sight: 'x15' } },
+    { id: 'hold', name: '远距架点', desc: '稳字当头，卡点爆头', slots: { muzzle: 'comp', grip: 'vertical', mag: 'ext', stock: 'heavy', sight: 'x4' } },
+    { id: 'stealth', name: '静音游击', desc: '绕后偷袭，减少暴露', slots: { muzzle: 'supp', grip: 'light', mag: 'light', stock: 'light', sight: 'reddot' } },
+  ];
+  const loadout = { wid: '', slots: {} };
+  const FALLBACK_WEAPONS = [
+    { id: 'k437', name: 'K437', category: '突击步枪', tier: 'T1', summary: '中距离稳定性出色，适合精确点射。', build: '制退器 + 垂直握把 + 1.5 倍镜，主打中距架点。' },
+    { id: 'm4a1', name: 'M4A1', category: '突击步枪', tier: 'T1', summary: '后坐力平滑、配件丰富，新手第一把主力枪。', build: '补偿器 + 三角握把，中近距离均衡。' },
+    { id: 'ak12', name: 'AK-12', category: '突击步枪', tier: 'T2', summary: '单发伤害高，连射需要压枪基本功。', build: '制退器 + 垂直握把 + 扩容弹匣。' },
+    { id: 'vector', name: 'Vector', category: '冲锋枪', tier: 'T1', summary: '射速极高，室内贴脸爆发强。', build: '消焰器 + 三角握把 + 轻量枪托。' },
+    { id: 'mp5', name: 'MP5', category: '冲锋枪', tier: 'T2', summary: '控枪友好，跑图与近战都稳定。', build: '补偿器 + 快拔弹匣，机动优先。' },
+    { id: 'm700', name: 'M700', category: '狙击枪', tier: 'T1', summary: '栓动狙击，一枪定胜负。', build: '消音器 + 4 倍镜 + 重型枪托。' },
+    { id: 'aa12', name: 'AA-12', category: '霰弹枪', tier: 'T1', summary: '全自动霰弹，室内清房利器。', build: '扩容弹匣 + 激光，贴脸压制。' },
+    { id: 'm249', name: 'M249', category: '机枪', tier: 'T2', summary: '火力压制与架点防守，机动换持续输出。', build: '制退器 + 重型枪托。' },
+  ];
+  const weaponPool = () => (DB.weapons.length ? DB.weapons : FALLBACK_WEAPONS);
+  const weaponById = (id) => weaponPool().filter((w) => w.id === id)[0] || weaponPool()[0];
+
+  function hash(s) { let h = 2166136261; for (let i = 0; i < String(s).length; i++) { h ^= String(s).charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function baseStats(w) {
+    const p = LOADOUT_CATS[w.category] || LOADOUT_CATS['其他'];
+    const out = {};
+    STAT_META.forEach((s, i) => {
+      const jitter = (hash((w.id || w.name) + s[0]) % 11) - 5;
+      out[s[0]] = clamp(p[s[0]] + jitter);
+    });
+    return out;
+  }
+  function currentStats(w, slots) {
+    const base = baseStats(w);
+    const out = {};
+    STAT_META.forEach((s) => { out[s[0]] = base[s[0]]; });
+    Object.keys(ATTACH).forEach((slot) => {
+      const opt = ATTACH[slot].options.filter((o) => o.id === (slots[slot] || 'none'))[0];
+      if (!opt) return;
+      Object.keys(opt.d).forEach((k) => { out[k] = clamp((out[k] || 0) + opt.d[k]); });
+    });
+    return { base: base, stats: out };
+  }
+  function derived(stats) {
+    const near = Math.round(stats.dmg * 0.3 + stats.rpm * 0.28 + stats.mob * 0.22 + stats.ctrl * 0.2);
+    const mid = Math.round(stats.acc * 0.34 + stats.ctrl * 0.28 + stats.rng * 0.22 + stats.dmg * 0.16);
+    const far = Math.round(stats.acc * 0.36 + stats.rng * 0.4 + stats.ctrl * 0.24);
+    const score = Math.round((near + mid + far) / 3);
+    let style = '中距全能型';
+    if (near - Math.max(mid, far) > 7) style = '近战突进型';
+    else if (far - Math.max(near, mid) > 7) style = '远程精确型';
+    else if (mid - Math.max(near, far) > 7) style = '中距压制型';
+    return { near: near, mid: mid, far: far, score: score, style: style };
+  }
+  function presetById(id) { return PRESETS.filter((p) => p.id === id)[0]; }
+  function ensureLoadout() {
+    const pool = weaponPool();
+    if (!loadout.wid || !pool.some((w) => w.id === loadout.wid)) loadout.wid = pool[0].id;
+    Object.keys(ATTACH).forEach((k) => { if (!loadout.slots[k]) loadout.slots[k] = 'none'; });
+  }
+
+  function viewLoadout() {
+    ensureLoadout();
+    const pool = weaponPool();
+    const cats = uniq(pool.map((w) => w.category));
+    let options = '';
+    cats.forEach((c) => {
+      options += '<optgroup label="' + esc(c) + '">';
+      pool.filter((w) => w.category === c).forEach((w) => {
+        options += '<option value="' + esc(w.id) + '"' + (w.id === loadout.wid ? ' selected' : '') + '>' + esc(w.name) + (w.tier ? ' · ' + esc(w.tier) : '') + '</option>';
+      });
+      options += '</optgroup>';
+    });
+    let slotsHTML = '';
+    Object.keys(ATTACH).forEach((slot) => {
+      slotsHTML += '<div class="slot"><label>' + esc(ATTACH[slot].label) + '</label><select class="select" data-slot="' + slot + '">' +
+        ATTACH[slot].options.map((o) => '<option value="' + o.id + '"' + (o.id === (loadout.slots[slot] || 'none') ? ' selected' : '') + '>' + esc(o.name) + '</option>').join('') +
+        '</select></div>';
+    });
+    return '<div class="view-inner">' + sectionHead('改枪配装', '选枪 → 配 5 个槽位 → 看相对面板变化', '示意数值，用于比较取舍') +
+      '<div class="loadout">' +
+      '<div class="panel"><div class="panel-head"><b>改枪工作台</b><span class="sub">5 个槽位 / 4 套流派</span></div>' +
+      '<select class="select" id="weaponSelect" aria-label="选择武器">' + options + '</select>' +
+      '<div class="slot-list">' + slotsHTML + '</div>' +
+      '<div class="preset-row" id="presetRow">' + PRESETS.map((p) => '<button class="chip" data-act="preset" data-val="' + p.id + '" title="' + esc(p.desc) + '">' + esc(p.name) + '</button>').join('') + '</div>' +
+      '<div class="build-note" id="buildNote"></div>' +
+      '</div>' +
+      '<div class="panel"><div class="panel-head"><b>相对面板</b><span class="sub">0–100 示意值</span></div>' +
+      '<div class="loadout-badge" id="loadoutBadge"></div>' +
+      '<div class="stat-block" id="statBlock"></div>' +
+      '<div class="verdict" id="verdict"></div>' +
+      '<div class="build-note" id="advice"></div>' +
+      '<div class="disclaimer" style="margin-top:14px"><b>说明</b><br>相对面板用于对比「配装取舍」，不代表游戏内真实数值。实际手感还会受弹药、护甲与距离影响，请以训练场实测为准。</div>' +
+      '</div></div></div>';
+  }
+  function afterLoadout() {
+    const sel = $('#weaponSelect');
+    if (sel) sel.addEventListener('change', function () { loadout.wid = this.value; refreshLoadout(); });
+    $$('[data-slot]').forEach((el) => {
+      el.addEventListener('change', function () {
+        loadout.slots[this.getAttribute('data-slot')] = this.value;
+        refreshLoadout();
+      });
+    });
+    refreshLoadout();
+  }
+  function refreshLoadout() {
+    const w = weaponById(loadout.wid);
+    if (!w) return;
+    const res = currentStats(w, loadout.slots);
+    const stats = res.stats, base = res.base;
+    const d = derived(stats);
+    const silent = loadout.slots.muzzle === 'supp';
+    // 徽标
+    const badge = $('#loadoutBadge');
+    if (badge) {
+      badge.innerHTML = '<span class="badge badge-amber">' + esc(w.name) + '</span>' +
+        '<span class="badge badge-neutral">' + esc(w.category) + '</span>' +
+        (w.tier ? '<span class="badge badge-violet">' + esc(w.tier) + '</span>' : '') +
+        '<span class="badge ' + (silent ? 'badge-cyan' : 'badge-green') + '">' + (silent ? '静音配置' : '常规配置') + '</span>';
+    }
+    // 面板
+    const block = $('#statBlock');
+    if (block) {
+      block.innerHTML = STAT_META.map((s) => {
+        const key = s[0];
+        const delta = stats[key] - base[key];
+        const cls = delta > 0 ? 'up' : delta < 0 ? 'down' : '';
+        const sign = delta > 0 ? '+' + delta : String(delta);
+        return '<div class="stat-row"><span class="name">' + s[1] + '</span><div class="bar"><i style="width:' + clamp(stats[key]) + '%"></i></div>' +
+          '<span class="val ' + cls + '">' + stats[key] + (delta ? ' ' + sign : '') + '</span></div>';
+      }).join('') +
+        '<div class="stat-row" style="border-top:1px solid var(--line-soft);margin-top:6px;padding-top:10px"><span class="name">近战</span><div class="bar"><i style="width:' + clamp(d.near) + '%"></i></div><span class="val">' + d.near + '</span></div>' +
+        '<div class="stat-row"><span class="name">中距</span><div class="bar"><i style="width:' + clamp(d.mid) + '%"></i></div><span class="val">' + d.mid + '</span></div>' +
+        '<div class="stat-row"><span class="name">远距</span><div class="bar"><i style="width:' + clamp(d.far) + '%"></i></div><span class="val">' + d.far + '</span></div>';
+    }
+    // 结论
+    const verdict = $('#verdict');
+    if (verdict) {
+      verdict.innerHTML = '<div class="score">' + d.score + '</div><div><b>' + esc((silent ? '静音·' : '') + d.style) + '</b><br>' +
+        '<span class="muted">综合分 = 近战/中距/远距三维平均，仅用于自比</span></div>';
+    }
+    // 建议
+    const tips = [];
+    if (stats.ctrl < 45) tips.push('控制偏低：加制退器 / 垂直握把，或把倍镜降到 1.5 倍以内。');
+    if (stats.rng < 42) tips.push('射程不足：别在中远距离对枪，靠走位和掩体把交战距离压到 30 米内。');
+    if (stats.mob < 45) tips.push('机动偏低：少绕后偷人，跟队友正面推进，进房前先探点。');
+    if (stats.acc >= 78) tips.push('精准面板很高：适合架点、卡爆头线，配合 4 倍镜收益最大。');
+    if (d.near - Math.max(d.mid, d.far) > 7) tips.push('这套更偏近战：室内 / 巷战图收益高，开阔图换「远距架点」更稳。');
+    else if (d.far - Math.max(d.near, d.mid) > 7) tips.push('这套更偏远距：架点防守强，但进楼前换手枪或切近战配件。');
+    else tips.push('均衡配置，全距离都能打；想专精就按流派继续加码。');
+    tips.push('压枪基本功比配件更重要：先在训练场把 50 米弹道压进一个点。');
+    const advice = $('#advice');
+    if (advice) advice.innerHTML = '<b>调优建议</b><br>' + tips.slice(0, 4).map((t) => '· ' + esc(t)).join('<br>');
+    const note = $('#buildNote');
+    if (note) note.innerHTML = '<b>' + esc(w.name) + ' 的定位</b><br>' + esc(w.summary || '—') + (w.build ? '<br><span class="muted">通用改装方向：' + esc(w.build) + '</span>' : '');
+  }
+
+  /* ============================ 视图：新手 ============================ */
+  function viewBeginner() {
+    const steps = DB.checklist.length ? DB.checklist : [
+      '先把训练场打熟：每把枪空放 30 发，感受后坐力。',
+      '第一次进烽火地带走普通难度，目标只有一个：活着撤离。',
+      '记住撤离点位置和拉闸点，再谈搜物资。',
+      '安全箱只放高价值小件，死了也能带走。',
+      '别裸装进场，按地图战备门槛配最低可用的装备。',
+      '熟悉一张图再换下一张，零号大坝是最适合的第一张。',
+      '优先解锁支援 / 侦察干员，生存和信息比火力更保命。',
+      '每局开打前定好「这把要干什么」：搜物资 / 练枪 / 做任务。',
+    ];
+    const phases = [
+      { t: '阶段一 · 活着回来', d: '普通零号大坝跑 5 局，目标是不死撤离，先建立地图直觉和安全路线。' },
+      { t: '阶段二 · 稳定收益', d: '固定两三条低风险路线，学会算账：撤不出去就换免费撤离点。' },
+      { t: '阶段三 · 开始对抗', d: '拿顺手的步枪进机密，练报点、架枪与反打，别一上来就刚正面。' },
+    ];
+    const faqs = DB.faq.length ? DB.faq : [
+      { q: '新手玩哪个模式？', a: '先烽火地带普通难度熟悉搜打撤，再去全面战场练枪与载具。' },
+      { q: '装备死了会掉吗？', a: '会。安全箱内的物资不受撤离失败影响，所以贵重小件放安全箱。' },
+    ];
+    let html = '<div class="view-inner">' + sectionHead('新手学院', '从第一次进场到第一桶金', '照着做就行') +
+      '<div class="step-list">' + steps.map((s, i) => {
+        const parts = String(s).split(/[，：,]/);
+        const head = parts.shift() || String(s);
+        const rest = parts.join('，');
+        return '<div class="step-item"><div class="step-num">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</div><div class="step-body"><b>' + esc(head) + '</b>' + (rest ? '<p>' + esc(rest) + '</p>' : '') + '</div></div>';
+      }).join('') + '</div>' +
+      '<div class="section-head" style="margin-top:28px"><div class="section-title">成长路线 <small>三个阶段</small></div></div>' +
+      '<div class="grid grid-3">' + phases.map((p) => '<div class="card"><div class="mode-title"><div class="mode-icon">' + esc(p.t.slice(0, 2)) + '</div><b>' + esc(p.t) + '</b></div><p class="wp-summary" style="margin-top:10px">' + esc(p.d) + '</p></div>').join('') + '</div>' +
+      '<div class="section-head" style="margin-top:28px"><div class="section-title">高频问题 <small>点开看答案</small></div></div>' +
+      '<div class="faq">' + faqs.map((f) => '<details><summary>' + esc(f.q) + '</summary><p>' + esc(f.a) + '</p></details>').join('') + '</div>' +
+      '<div style="margin-top:22px"><button class="btn btn-primary" data-act="go" data-val="home">' + ico('chat') + ' 还有问题？直接问助手</button></div>' +
+      disclaimerHTML(META.source) + '</div>';
+    return html;
+  }
+
+  /* ============================ 视图：经济与撤离 ============================ */
+  const EXTRACTION = [
+    { name: '固定撤离点', desc: '地图常驻撤离位，一般无额外条件。信息最公开，也最容易被蹲，进场前先看好路线。' },
+    { name: '付费撤离点', desc: '普通难度缴 1 万哈夫币、机密难度缴 4 万；4 人缴满后关闭，人多时容易堵。' },
+    { name: '拉闸撤离', desc: '到指定点位拉闸后等待开门 / 列车，拉闸会全图提示，属于高风险高暴露的撤离方式。' },
+    { name: '载具 / 直升机撤离', desc: '如巴克什的蓝鹰直升机，通常有条件与人数限制，留意广播和时间窗口。' },
+    { name: '随机拉闸点', desc: '航天基地等图会随机刷新拉闸位置，进场先看地图标识再定路线。' },
+    { name: '首领玩法专属撤离', desc: '部分剧情玩法（如化身首领）有专属通道与撤离点，跟随任务指引走。' },
+  ];
+  function viewEconomy() {
+    const cur = DB.economy.currency.length ? DB.economy.currency : [
+      { name: '哈夫币', use: '局内主要货币，战备、撤离缴费、市场交易都用它。' },
+      { name: '三角券', use: '赛季 / 商城相关货币，用于外观与部分补给。' },
+      { name: '曼德尔砖', use: '周结算资源，全面战场积分排名靠前可获取。' },
+    ];
+    const entries = DB.economy.entries.length ? DB.economy.entries : [
+      { map: '零号大坝 · 机密', cost: '11.25 万' },
+      { map: '长弓溪谷 · 机密', cost: '11.25 万' },
+      { map: '巴克什 · 机密', cost: '18.75 万' },
+      { map: '巴克什 · 绝密', cost: '55 万' },
+      { map: '航天基地 · 绝密', cost: '60 万 +' },
+    ];
+    const tips = DB.economy.tips.length ? DB.economy.tips : [
+      '先在普通难度跑熟一张图，再上机密。',
+      '安全箱放高价值小件，撤离失败也能带走。',
+      '付费撤离前先算账：机密 4 万，货值不够就换免费点。',
+      '别用全套资产去赌高风险图，按战备门槛卡线配装。',
+    ];
+    let html = '<div class="view-inner">' + sectionHead('经济与撤离', '货币 / 战备门槛 / 六类撤离点', '搜打撤的底层规则') +
+      '<div class="grid grid-3">' + cur.map((c) => '<div class="card"><div class="mode-title"><div class="mode-icon">¥</div><b>' + esc(c.name) + '</b></div><p class="wp-summary" style="margin-top:10px">' + esc(c.use) + '</p></div>').join('') + '</div>' +
+      '<div class="section-head" style="margin-top:26px"><div class="section-title">战备门槛速查 <small>决定对局强度</small></div></div>' +
+      '<div class="card" style="padding:6px 4px"><table class="table"><thead><tr><th>地图 · 难度</th><th>入场战备门槛</th><th>适合谁</th></tr></thead><tbody>' +
+      entries.map((e) => '<tr><td>' + esc(e.map) + '</td><td class="mono" style="color:var(--amber-2)">' + esc(e.cost) + '</td><td>' + esc(String(e.map).indexOf('付费') >= 0 ? '撤离缴费' : /绝密/.test(e.map) ? '老手 / 高风险高回报' : /机密/.test(e.map) ? '有经验、想稳定收益' : '入门 / 熟悉机制') + '</td></tr>').join('') +
+      '</tbody></table></div>' +
+      '<div class="section-head" style="margin-top:26px"><div class="section-title">六类撤离方式 <small>记住：10 秒 / 3 分钟 / 1 万 / 4 万</small></div></div>' +
+      '<div class="grid grid-2">' + EXTRACTION.map((e) => '<div class="card"><b style="font-size:13.5px">' + esc(e.name) + '</b><p class="wp-summary" style="margin-top:6px">' + esc(e.desc) + '</p></div>').join('') + '</div>' +
+      '<div class="section-head" style="margin-top:26px"><div class="section-title">赚钱思路 <small>稳比贪重要</small></div></div>' +
+      '<div class="tip-list">' + tips.map((t, i) => '<div class="tip-line"><span class="n">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span><span>' + esc(t) + '</span></div>').join('') + '</div>' +
+      disclaimerHTML(META.source) + '</div>';
+    return html;
+  }
+
+  const VIEWS = {
+    home: viewHome, operators: viewOperators, weapons: viewWeapons, maps: viewMaps,
+    modes: viewModes, loadout: viewLoadout, beginner: viewBeginner, economy: viewEconomy,
+  };
+  const AFTER = { home: afterHome, loadout: afterLoadout };
+
+  /* ============================ 弹窗 ============================ */
+  function openModal(html) {
+    const root = $('#modalRoot');
+    root.innerHTML = '<div class="modal-mask">' + html + '</div>';
+    document.body.style.overflow = 'hidden';
+    const mask = root.firstChild;
+    if (mask) {
+      mask.addEventListener('click', function (e) {
+        if (e.target === mask) closeModal();
+      });
+    }
+  }
+  function closeModal() {
+    $('#modalRoot').innerHTML = '';
+    document.body.style.overflow = '';
+  }
+  function modalShell(title, sub, body, emblemHTML) {
+    return '<div class="modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+      '<div class="modal-head">' + (emblemHTML || '') +
+      '<div><h3>' + esc(title) + '</h3><p>' + esc(sub) + '</p></div>' +
+      '<button class="icon-btn modal-close" data-act="close-modal" aria-label="关闭">✕</button></div>' +
+      '<div class="modal-body">' + body + '</div></div>';
+  }
+  function openOperator(id) {
+    const o = DB.operators.filter((x) => x.id === id)[0];
+    if (!o) return;
+    const m = roleMeta(o.role);
+    const fit = o.modeFit || {};
+    const emblem = '<div class="op-emblem" style="color:' + m.color + ';background:' + m.bg + ';border-color:' + m.color + '55;width:52px;height:52px;flex-basis:52px;font-size:22px">' + esc(String(o.name).slice(0, 1)) + '</div>';
+    let body = '<p style="margin:0 0 12px;color:var(--text-2);line-height:1.8">' + esc(o.summary) + '</p>' +
+      '<div class="tag-line" style="margin-bottom:6px">' + roleBadge(o.role) + o.tags.map((t) => '<span class="badge badge-neutral">' + esc(t) + '</span>').join('') + '</div>';
+    if (o.skills.length) body += '<h4>核心技能</h4>' + o.skills.map((s) => '<div class="skill-item"><b>' + esc(s.name) + '</b><p>' + esc(s.desc) + '</p></div>').join('');
+    if (o.playstyle.length) body += '<h4>打法思路</h4><ul>' + o.playstyle.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+    if (o.tips.length) body += '<h4>实战技巧</h4><ul>' + o.tips.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+    body += '<h4>关键信息</h4><div class="kv-grid">' +
+      '<div class="kv"><span>解锁方式</span><b>' + esc(o.unlock || '—') + '</b></div>' +
+      '<div class="kv"><span>上手难度</span><b>' + '★'.repeat(Math.round(clamp(o.difficulty, 1, 5))) + '☆'.repeat(5 - Math.round(clamp(o.difficulty, 1, 5))) + '</b></div>' +
+      '<div class="kv"><span>克制 / 劣势</span><b>' + esc(o.counters || '—') + '</b></div>' +
+      '<div class="kv"><span>推荐搭配</span><b>' + esc(o.synergy || '—') + '</b></div>' +
+      (o.build ? '<div class="kv" style="grid-column:1/-1"><span>推荐配装</span><b>' + esc(o.build) + '</b></div>' : '') +
+      '</div>' +
+      '<h4>模式适配</h4>' +
+      '<div class="fit-item" style="margin-bottom:10px"><div class="fit-label"><span>烽火地带</span><b>' + (Number(fit['烽火']) || 0) + '/5</b></div><div class="bar"><i style="width:' + fitWidth(fit['烽火']) + '"></i></div></div>' +
+      '<div class="fit-item"><div class="fit-label"><span>全面战场</span><b>' + (Number(fit['战场']) || 0) + '/5</b></div><div class="bar"><i style="width:' + fitWidth(fit['战场']) + '"></i></div></div>';
+    openModal(modalShell(o.name, o.role + ' · ' + (o.realName || '代号干员'), body, emblem));
+  }
+  function openWeapon(id) {
+    const w = DB.weapons.filter((x) => x.id === id)[0];
+    if (!w) return;
+    const emblem = '<div class="op-emblem" style="color:var(--amber);background:rgba(240,162,46,.1);border-color:rgba(240,162,46,.35);width:52px;height:52px;flex-basis:52px;font-size:20px">' + esc(String(w.name).slice(0, 2)) + '</div>';
+    let body = '<p style="margin:0 0 12px;color:var(--text-2);line-height:1.8">' + esc(w.summary) + '</p>' +
+      '<div class="tag-line"><span class="badge badge-neutral">' + esc(w.category) + '</span>' +
+      (w.tier ? '<span class="badge badge-amber">' + esc(w.tier) + '</span>' : '') +
+      (w.ammo ? '<span class="badge badge-neutral">弹药 ' + esc(w.ammo) + '</span>' : '') +
+      (w.range ? '<span class="badge badge-neutral">' + esc(w.range) + '</span>' : '') + '</div>' +
+      '<div class="kv-grid" style="margin-top:16px">' +
+      '<div class="kv"><span>优势</span><b>' + esc(w.pros.join(' / ') || '—') + '</b></div>' +
+      '<div class="kv"><span>短板</span><b>' + esc(w.cons.join(' / ') || '—') + '</b></div>' +
+      '<div class="kv"><span>适用模式</span><b>' + esc(w.roles.join(' / ') || '全模式') + '</b></div>' +
+      '<div class="kv"><span>改装方向</span><b>' + esc(w.build || '按流派调整') + '</b></div>' +
+      '</div>';
+    openModal(modalShell(w.name, '武器档案 · ' + (w.category || ''), body, emblem));
+  }
+  function openMap(id) {
+    const m = DB.maps.filter((x) => x.id === id)[0];
+    if (!m) return;
+    const emblem = '<div class="op-emblem" style="color:var(--cyan);background:rgba(72,183,216,.1);border-color:rgba(72,183,216,.35);width:52px;height:52px;flex-basis:52px;font-size:20px">' + esc(String(m.name).slice(0, 1)) + '</div>';
+    let body = '<p style="margin:0 0 12px;color:var(--text-2);line-height:1.8">' + esc(m.summary) + '</p>' +
+      '<div class="tag-line"><span class="badge badge-amber">' + esc(m.mode) + '</span><span class="badge badge-neutral">' + esc(m.difficulty || '—') + '</span></div>';
+    if (m.areas.length) body += '<h4>分区与要点</h4><ul>' + m.areas.map((a) => '<li><b>' + esc(a.name) + '</b>：' + esc(a.desc) + '</li>').join('') + '</ul>';
+    if (m.routes) body += '<h4>推荐路线</h4><p style="margin:0;color:var(--text-2);font-size:13px;line-height:1.8">' + esc(m.routes) + '</p>';
+    if (m.extraction.length) body += '<h4>撤离与机制</h4><ul>' + m.extraction.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+    body += '<h4>收益与风险</h4><div class="kv-grid">' +
+      '<div class="kv"><span>物资点位</span><b>' + esc(m.loot || '—') + '</b></div>' +
+      '<div class="kv"><span>首领 / 事件</span><b>' + esc(m.boss || '—') + '</b></div></div>';
+    if (m.tips.length) body += '<h4>实战建议</h4><ul>' + m.tips.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+    openModal(modalShell(m.name, '地图攻略 · ' + m.mode, body, emblem));
+  }
+  function openMode(id) {
+    const m = DB.modes.filter((x) => x.id === id)[0];
+    if (!m) return;
+    const emblem = '<div class="op-emblem" style="color:var(--violet);background:rgba(154,140,240,.1);border-color:rgba(154,140,240,.35);width:52px;height:52px;flex-basis:52px;font-size:20px">' + esc(String(m.name).slice(0, 2)) + '</div>';
+    let body = '<p style="margin:0 0 12px;color:var(--text-2);line-height:1.8">' + esc(m.summary) + '</p>' +
+      '<div class="tag-line"><span class="badge badge-violet">' + esc(m.type) + '</span><span class="badge badge-neutral">' + esc(m.team) + '</span></div>' +
+      (m.loop ? '<h4>核心循环</h4><p style="margin:0;color:var(--text-2);font-size:13px;line-height:1.8">' + esc(m.loop) + '</p>' : '') +
+      (m.tips.length ? '<h4>上手建议</h4><ul>' + m.tips.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '');
+    openModal(modalShell(m.name, '玩法模式 · ' + (m.type || ''), body, emblem));
+  }
+  function openHelp() {
+    const body = '<p style="margin:0 0 12px;color:var(--text-2)">这是一个离线可用的《三角洲行动》攻略问答与资料库。</p>' +
+      '<h4>你能做什么</h4><ul>' +
+      '<li><b>直接提问</b>：如「红狼怎么玩」「机密怎么配枪」「怎么赚钱」。</li>' +
+      '<li><b>翻资料库</b>：干员 / 武器 / 地图 / 模式四个页签，点卡片看完整档案。</li>' +
+      '<li><b>改枪配装</b>：选枪 → 挑配件 → 实时看近 / 中 / 远距表现与调优建议。</li>' +
+      '<li><b>查经济</b>：战备门槛、六类撤离方式与赚钱思路。</li>' +
+      '</ul><h4>操作</h4><ul>' +
+      '<li>数字键 <span class="k">1–8</span> 切换页面，<span class="k">/</span> 聚焦搜索，<span class="k">Esc</span> 关闭弹窗。</li>' +
+      '<li>顶部搜索框输入关键词回车，会跳转到助手并直接回答。</li>' +
+      '<li>右上角骰子按钮：随机抽一条攻略看看。</li>' +
+      '</ul><h4>数据</h4><p style="color:var(--muted);font-size:12.5px;line-height:1.8;margin:0">按 ' + esc(SEASON) + ' 版本整理自公开攻略资料（' + esc(META.source || '公开资料') + '），数值随赛季波动，请以游戏内实测为准。</p>';
+    openModal(modalShell('使用说明', '离线攻略助手 · v1.0', body, ''));
+  }
+
+  /* ============================ 局部刷新 ============================ */
+  function refreshCurrentView() {
+    const view = $('#view');
+    view.innerHTML = (VIEWS[state.tab] || VIEWS.home)();
+    const after = AFTER[state.tab];
+    if (after) after();
+    if (state.tab !== 'home') view.scrollTop = 0;
+  }
+
+  /* ============================ 点击事件 ============================ */
+  document.addEventListener('click', function (e) {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const act = el.getAttribute('data-act');
+    const val = el.getAttribute('data-val');
+    const id = el.getAttribute('data-id');
+    switch (act) {
+      case 'go': go(val); break;
+      case 'ask': {
+        if (state.tab !== 'home') { location.hash = '#/home'; }
+        window.setTimeout(function () { ask(val); }, state.tab === 'home' ? 0 : 60);
+        break;
+      }
+      case 'open-op': openOperator(id); break;
+      case 'open-wp': openWeapon(id); break;
+      case 'open-map': openMap(id); break;
+      case 'open-mode': openMode(id); break;
+      case 'close-modal': closeModal(); break;
+      case 'filter-op': state.opFilter = val; refreshCurrentView(); break;
+      case 'filter-wp': state.wpFilter = val; refreshCurrentView(); break;
+      case 'filter-map': state.mapFilter = val; refreshCurrentView(); break;
+      case 'preset': {
+        const p = presetById(val);
+        if (!p) break;
+        Object.keys(p.slots).forEach((k) => { loadout.slots[k] = p.slots[k]; });
+        $$('[data-slot]').forEach((sel) => { sel.value = loadout.slots[sel.getAttribute('data-slot')] || 'none'; });
+        refreshLoadout();
+        break;
+      }
+      case 'help': openHelp(); break;
+      case 'random': openRandom(); break;
+      default: break;
+    }
+  });
+
+  function openRandom() {
+    const pool = [];
+    DB.operators.forEach((o) => pool.push({ act: 'open-op', id: o.id }));
+    DB.weapons.forEach((w) => pool.push({ act: 'open-wp', id: w.id }));
+    DB.maps.forEach((m) => pool.push({ act: 'open-map', id: m.id }));
+    DB.modes.forEach((m) => pool.push({ act: 'open-mode', id: m.id }));
+    if (!pool.length) { openHelp(); return; }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick.act === 'open-op') openOperator(pick.id);
+    else if (pick.act === 'open-wp') openWeapon(pick.id);
+    else if (pick.act === 'open-map') openMap(pick.id);
+    else openMode(pick.id);
+  }
+
+  /* ============================ 键盘 ============================ */
+  document.addEventListener('keydown', function (e) {
+    const tag = (e.target.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (typing) return;
+    if (e.key === '/') { e.preventDefault(); const s = $('#globalSearch'); if (s) s.focus(); return; }
+    if (/^[1-8]$/.test(e.key)) { const s = SECTIONS[Number(e.key) - 1]; if (s) go(s.id); }
+  });
+
+  /* ============================ 顶部交互 ============================ */
+  function bindTop() {
+    const search = $('#globalSearch');
+    if (search) {
+      search.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        const v = this.value.trim();
+        if (!v) return;
+        this.value = '';
+        state.tab = 'home';
+        location.hash = '#/home';
+        window.setTimeout(function () { ask(v); }, 80);
+      });
+    }
+    const rnd = $('#btnRandom'); if (rnd) rnd.addEventListener('click', openRandom);
+    const help = $('#btnHelp'); if (help) help.addEventListener('click', openHelp);
+  }
+
+  /* ============================ 知识库 ============================ */
+  const KB = [];
+  const EXTRACTION_NOTE = [
+    '固定撤离点：常驻位，无额外条件，信息最公开、最容易被蹲。',
+    '付费撤离点：普通 1 万 / 机密 4 万哈夫币，4 人缴满即关闭。',
+    '拉闸撤离：拉闸会全图提示，等待开门或列车，风险最高但往往最方便。',
+    '载具 / 直升机撤离：有条件与人数限制，留意广播与时间窗口。',
+    '随机拉闸点：航天基地等图随机刷新，进场先看地图标识再定路线。',
+    '首领玩法专属撤离：跟随剧情任务的专属通道走。',
+  ];
+  const MONEY_TIPS = [
+    '先跑普通难度把一张图跑熟，再上机密；死不起就别去赌。',
+    '安全箱只放高价值小件，撤离失败也能带走。',
+    '付费撤离前先算账：机密 4 万，货值不够就换免费撤离点。',
+    '按战备门槛卡线配装，别用全套资产去赌高风险图。',
+    '组队分工：一人看闸 / 探点，一人搜物资，撤离成功率翻倍。',
+    '曼德尔砖、赛季任务等周常记得打满档位，稳定收益比爆红可靠。',
+  ];
+  const SETTINGS_TIPS = [
+    '掉线 / 高延迟：优先有线网络，关闭后台下载，开加速器选就近节点。',
+    '帧率优先：降低阴影、后期与可视距离，把帧数稳定在显示器刷新率附近。',
+    '画质与信息：亮度别拉太高，暗部细节和新版引擎的光影都要能看清。',
+    '灵敏度：先固定一个 DPI 与灵敏度练两周，别频繁改；训练场 50 米压枪为准。',
+    '按键：把蹲、趴、投掷、语音改成顺手的位置，近距离对枪少按错。',
+  ];
+  function buildKB() {
+    DB.operators.forEach((o) => KB.push({
+      type: 'operator', act: 'open-op', id: o.id, title: o.name, sub: o.role + ' · ' + (o.summary || '').slice(0, 18),
+      text: normalize([o.name, o.realName, o.role, o.tags.join(''), o.summary, o.unlock, o.playstyle.join(''), o.tips.join(''), o.counters, o.synergy, o.build].join(' ')),
+      boost: 2,
+    }));
+    DB.weapons.forEach((w) => KB.push({
+      type: 'weapon', act: 'open-wp', id: w.id, title: w.name, sub: w.category + ' · ' + (w.tier || ''),
+      text: normalize([w.name, w.category, w.ammo, w.range, w.summary, w.pros.join(''), w.cons.join(''), w.roles.join(''), w.build].join(' ')),
+      boost: 2,
+    }));
+    DB.maps.forEach((m) => KB.push({
+      type: 'map', act: 'open-map', id: m.id, title: m.name, sub: m.mode + ' · ' + (m.difficulty || ''),
+      text: normalize([m.name, m.mode, m.difficulty, m.summary, m.areas.map((a) => a.name + a.desc).join(''), m.routes, m.extraction.join(''), m.loot, m.boss, m.tips.join('')].join(' ')),
+      boost: 2,
+    }));
+    DB.modes.forEach((m) => KB.push({
+      type: 'mode', act: 'open-mode', id: m.id, title: m.name, sub: m.type + (m.team ? ' · ' + m.team : ''),
+      text: normalize([m.name, m.type, m.team, m.summary, m.loop, m.tips.join('')].join(' ')),
+      boost: 2,
+    }));
+    DB.faq.forEach((f) => KB.push({
+      type: 'faq', act: 'ask', id: '', val: f.q, title: f.q, sub: '常见问题',
+      text: normalize([f.q, f.a, (f.tags || []).join('')].join(' ')), boost: 1,
+    }));
+  }
+  buildKB();
+
+  const STOP = ['怎么', '什么', '如何', '哪个', '哪些', '推荐', '一下', '可以', '能不', '不能', '怎么玩', '怎么打', '请问', '大佬', '萌新', '新手', '问问', '想问', '还是', '一个', '这个', '那个', '我们', '你们', '他们', '现在', '哪里', '多少'];
+  function grams(q) {
+    const out = [];
+    const latin = q.match(/[a-z0-9]{2,}/g) || [];
+    latin.forEach((t) => out.push(t));
+    const cjk = q.replace(/[a-z0-9]/g, '');
+    for (let i = 0; i < cjk.length - 1; i++) {
+      const g = cjk.slice(i, i + 2);
+      if (STOP.indexOf(g) < 0) out.push(g);
+    }
+    if (cjk.length === 1) out.push(cjk);
+    return uniq(out);
+  }
+  function searchKB(q, limit) {
+    const qn = normalize(q);
+    if (!qn) return [];
+    const gs = grams(qn);
+    const scored = KB.map((e) => {
+      let sc = 0;
+      const t = normalize(e.title);
+      if (t && qn.indexOf(t) >= 0) sc += 12;
+      else if (t && t.indexOf(qn) >= 0 && qn.length >= 2) sc += 8;
+      gs.forEach((g) => {
+        if (t.indexOf(g) >= 0) sc += 4;
+        if (normalize(e.sub).indexOf(g) >= 0) sc += 2;
+        if (e.text.indexOf(g) >= 0) sc += 1;
+      });
+      return { e: e, sc: sc + (e.boost || 0) * 0.01 };
+    }).filter((x) => x.sc > 3).sort((a, b) => b.sc - a.sc);
+    return scored.slice(0, limit || 4);
+  }
+  function findEntities(qn) {
+    const hits = [];
+    const add = (type, data) => {
+      const names = type === 'operator' ? [data.name, data.realName] : [data.name];
+      let best = '';
+      names.forEach((n) => {
+        const nn = normalize(n);
+        if (nn && nn.length >= 2 && qn.indexOf(nn) >= 0 && nn.length > best.length) best = nn;
+      });
+      if (best) hits.push({ type: type, data: data, len: best.length });
+    };
+    DB.operators.forEach((o) => add('operator', o));
+    DB.weapons.forEach((w) => add('weapon', w));
+    DB.maps.forEach((m) => add('map', m));
+    DB.modes.forEach((m) => add('mode', m));
+    hits.sort((a, b) => b.len - a.len);
+    const seen = {};
+    return hits.filter((h) => {
+      const k = h.type + ':' + h.data.id;
+      if (seen[k]) return false;
+      seen[k] = 1; return true;
+    });
+  }
+
+  /* ============================ 回答渲染 ============================ */
+  const h4 = (t) => '<h4>' + esc(t) + '</h4>';
+  const ul = (items) => '<ul>' + items.map((i) => '<li>' + i + '</li>').join('') + '</ul>';
+  const numList = (items) => '<ol>' + items.map((i) => '<li>' + i + '</li>').join('') + '</ol>';
+  const p = (t) => '<p>' + t + '</p>';
+  const cta = (act, id, label, val) => '<div style="margin-top:12px"><button class="btn btn-sm" data-act="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + (val ? ' data-val="' + esc(val) + '"' : '') + '>' + esc(label) + '</button></div>';
+  const miniCards = (items) => '<div class="mini-cards">' + items.map((it) =>
+    '<button class="mini-card" data-act="' + it.act + '" ' + (it.id ? 'data-id="' + esc(it.id) + '"' : 'data-val="' + esc(it.val || '') + '"') + '>' +
+    '<b>' + esc(it.title) + '</b><span>' + esc(it.sub || '') + '</span></button>').join('') + '</div>';
+
+  function opAnswer(o) {
+    const m = roleMeta(o.role);
+    const fit = o.modeFit || {};
+    return h4(o.name + ' · ' + o.role + '干员') +
+      p(esc(o.summary)) +
+      (o.skills.length ? h4('核心技能') + o.skills.map((s) => '<div class="skill-item"><b>' + esc(s.name) + '</b><p>' + esc(s.desc) + '</p></div>').join('') : '') +
+      (o.playstyle.length ? h4('打法要点') + ul(o.playstyle.map(esc)) : '') +
+      (o.tips.length ? h4('实战技巧') + ul(o.tips.slice(0, 3).map(esc)) : '') +
+      p('<span class="muted">克制 / 劣势：' + esc(o.counters || '—') + '　推荐搭配：' + esc(o.synergy || '—') + '</span>') +
+      (o.build ? p('<span class="hl">推荐配装：</span>' + esc(o.build)) : '') +
+      p('<span class="muted">模式适配：烽火地带 ' + (Number(fit['烽火']) || 0) + '/5 · 全面战场 ' + (Number(fit['战场']) || 0) + '/5</span>') +
+      cta('open-op', o.id, '查看完整档案 →');
+  }
+  function wpAnswer(w) {
+    return h4(w.name + ' · ' + w.category) +
+      p(esc(w.summary)) +
+      p('<span class="muted">梯队 ' + esc(w.tier || '—') + '　弹药 ' + esc(w.ammo || '—') + '　交战距离 ' + esc(w.range || '—') + '</span>') +
+      (w.pros.length ? h4('优势') + ul(w.pros.map(esc)) : '') +
+      (w.cons.length ? h4('短板') + ul(w.cons.map(esc)) : '') +
+      (w.build ? p('<span class="hl">改装方向：</span>' + esc(w.build)) : '') +
+      (w.roles.length ? p('<span class="muted">适用：' + esc(w.roles.join(' / ')) + '</span>') : '') +
+      cta('open-wp', w.id, '查看武器档案 →');
+  }
+  function mapAnswer(m) {
+    return h4(m.name + ' · ' + m.mode) +
+      p(esc(m.summary)) +
+      p('<span class="muted">难度：' + esc(m.difficulty || '—') + '</span>') +
+      (m.areas.length ? h4('分区要点') + ul(m.areas.slice(0, 5).map((a) => '<b>' + esc(a.name) + '</b>：' + esc(a.desc))) : '') +
+      (m.routes ? h4('推荐路线') + p(esc(m.routes)) : '') +
+      (m.extraction.length ? h4('撤离 / 机制') + ul(m.extraction.map(esc)) : '') +
+      (m.tips.length ? h4('实战建议') + ul(m.tips.slice(0, 3).map(esc)) : '') +
+      cta('open-map', m.id, '查看地图攻略 →');
+  }
+  function modeAnswer(m) {
+    return h4(m.name + ' · ' + (m.type || '玩法')) +
+      p(esc(m.summary)) +
+      (m.team ? p('<span class="muted">组队规模：' + esc(m.team) + '</span>') : '') +
+      (m.loop ? h4('核心循环') + p(esc(m.loop)) : '') +
+      (m.tips.length ? h4('上手建议') + ul(m.tips.slice(0, 4).map(esc)) : '') +
+      cta('open-mode', m.id, '查看模式详情 →');
+  }
+  function faqAnswer(f) {
+    return h4('Q：' + f.q) + p(esc(f.a) + '') + p('<span class="muted">想深入了解可以继续追问，或到对应页签看完整资料。</span>');
+  }
+  function compareAnswer(hits) {
+    const list = hits.slice(0, 3);
+    const cols = list.map((h) => h.data);
+    const rows = [
+      ['定位', (d) => (d.role ? d.role + ' · ' + (d.realName || '') : d.category || d.mode || d.type || '—')],
+      ['一句话', (d) => (d.summary || '').slice(0, 40)],
+      ['核心优势', (d) => (d.pros ? d.pros[0] : (d.tags && d.tags[0]) || (d.loop ? d.loop.slice(0, 24) : '—'))],
+      ['上手难度', (d) => (d.difficulty ? '★'.repeat(Math.round(clamp(d.difficulty, 1, 5))) : '—')],
+      ['模式适配', (d) => (d.modeFit ? '烽火 ' + (d.modeFit['烽火'] || 0) + ' / 战场 ' + (d.modeFit['战场'] || 0) : (d.roles || []).join(' / ') || (d.difficulty || '—'))],
+    ];
+    let html = h4('对比：' + cols.map((d) => d.name).join(' vs ')) +
+      '<table><thead><tr><th></th>' + cols.map((d) => '<th>' + esc(d.name) + '</th>').join('') + '</tr></thead><tbody>' +
+      rows.map((r) => '<tr><td class="muted">' + r[0] + '</td>' + cols.map((d) => '<td>' + esc(r[1](d) || '—') + '</td>').join('') + '</tr>').join('') +
+      '</tbody></table>';
+    html += p('<span class="muted">选择思路：烽火地带优先看生存与信息，全面战场优先看推进与工事；新手先用上手难度低的。</span>');
+    html += cta(list[0].type === 'operator' ? 'open-op' : 'open-wp', list[0].data.id, '先看第一个的完整档案 →');
+    return html;
+  }
+  function searchAnswer(q) {
+    const res = searchKB(q, 4);
+    if (!res.length) {
+      return h4('没找到特别匹配的内容') +
+        p('可以换个更具体的说法，比如「红狼」「机密撤离」「K437 改装」「新手赚钱」。') +
+        p('<span class="muted">也可以试试这些问题：</span>') +
+        ul(['新手怎么快速上手？', '零号大坝怎么撤离最稳？', '哪把突击步枪好用？', '怎么赚钱不破产？']);
+    }
+    return h4('为你找到这些相关内容') +
+      miniCards(res.map((r) => ({ act: r.e.act, id: r.e.id, val: r.e.val, title: r.e.title, sub: r.e.sub }))) +
+      p('<span class="muted">想再精确一点，可以直接说干员 / 枪械 / 地图的名字。</span>');
+  }
+
+  /* ============================ 意图回答 ============================ */
+  const CATS = [
+    { cat: '突击步枪', kw: ['突击步枪', '步枪', 'ar'] },
+    { cat: '冲锋枪', kw: ['冲锋枪', '冲锋', 'smg', '微冲'] },
+    { cat: '精确射手步枪', kw: ['精确射手', '连狙', '射手步枪', 'dmr', '半自动狙'] },
+    { cat: '狙击枪', kw: ['狙击枪', '狙', '栓狙', '大狙'] },
+    { cat: '霰弹枪', kw: ['霰弹枪', '散弹枪', '霰弹', '散弹', '喷子', 'shotgun'] },
+    { cat: '机枪', kw: ['机枪', 'lmg'] },
+    { cat: '手枪', kw: ['手枪', 'pistol', '副武器'] },
+  ];
+  const ROLES_KW = [
+    { role: '突击', kw: ['突击干员', '突击位', '突击兵', '突破位', '突击手'] },
+    { role: '支援', kw: ['支援干员', '支援位', '奶妈', '医疗', '治疗位', '奶位', '支援兵'] },
+    { role: '工程', kw: ['工程干员', '工程位', '工程兵', '工事', '反载具'] },
+    { role: '侦察', kw: ['侦察干员', '侦察位', '侦查', '侦察兵', '信息位', '探点'] },
+  ];
+  function esc_join(list) { return list.length ? list.join('、') : '—'; }
+
+  function economyAnswer() {
+    const tips = DB.economy.tips.length ? DB.economy.tips : MONEY_TIPS;
+    const cur = DB.economy.currency.length ? DB.economy.currency : [];
+    return h4('赚钱与不破产的思路') +
+      (cur.length ? ul(cur.map((c) => '<b>' + esc(c.name) + '</b>：' + esc(c.use))) : '') +
+      h4('稳定收益原则') + numList(tips.slice(0, 6).map(esc)) +
+      p('<span class="muted">核心：先活下来，再谈收益。机密一局战备 + 药 + 弹药都是成本，收益要减掉成本才算赚。</span>') +
+      cta('go', null, '查看经济与撤离 →', 'economy');
+  }
+  function extractionAnswer() {
+    return h4('撤离是搜打撤的命门') +
+      p('常见撤离方式有六类，记住三个数字：<span class="k">10 秒</span>、<span class="k">3 分钟</span>、<span class="k">1 万 / 4 万</span>。') +
+      ul(EXTRACTION_NOTE.map(esc)) +
+      h4('撤离决策三问') +
+      numList(['身上货值够不够付 4 万？不够就走免费点。', '撤离点有没有被蹲？先看队友报点和场上动静。', '拉闸会不会全图暴露？没把握就换点位。']) +
+      p('<span class="muted">新图第一次进场，先记撤离点位置，再谈搜物资。</span>') +
+      cta('go', null, '打开经济与撤离页 →', 'economy');
+  }
+  function beginnerAnswer() {
+    const steps = DB.checklist.length ? DB.checklist : [
+      '训练场打熟一把枪，50 米能压进一个点再进场。',
+      '第一次走普通零号大坝，目标是活着撤离。',
+      '记住撤离点和拉闸位置。',
+      '安全箱放高价值小件。',
+      '按战备门槛配装，别裸装也别全装。',
+      '熟悉一张图再换图。',
+      '优先解锁支援 / 侦察干员。',
+    ];
+    return h4('新手 30 分钟上手路线') +
+      numList(steps.slice(0, 8).map(esc)) +
+      p('<span class="hl">模式选择：</span>先烽火地带普通难度建立搜打撤直觉，再进全面战场练枪和载具。') +
+      p('<span class="hl">干员选择：</span>红狼（机动）、蜂医（治疗）、露娜（信息）都适合新手上手，先练熟一个再扩池。') +
+      cta('go', null, '去新手学院看完整版 →', 'beginner');
+  }
+  function weaponPickAnswer() {
+    const order = { T0: 0, T1: 1, T2: 2, T3: 3 };
+    const list = DB.weapons.slice().sort((a, b) => (order[a.tier] == null ? 9 : order[a.tier]) - (order[b.tier] == null ? 9 : order[b.tier]));
+    const top = list.slice(0, 6);
+    let html = h4('先按「交战距离」选枪，再谈强弱') +
+      p('近距离（室内 / 巷战）→ 冲锋枪 / 霰弹枪；中距离 → 突击步枪；远距离 → 狙击 / 精确射手步枪。') +
+      (top.length ? h4('当前收录的高优先级武器') + miniCards(top.map((w) => ({ act: 'open-wp', id: w.id, title: w.name, sub: w.category + ' · ' + (w.tier || '') }))) : '') +
+      p('<span class="muted">改枪原则：先补短板（控制不够加制退器 / 垂直握把），再堆长板。</span>') +
+      cta('go', null, '去武器库筛选 →', 'weapons');
+    return html;
+  }
+  function operatorPickAnswer(role) {
+    let list = DB.operators;
+    if (role) list = list.filter((o) => o.role === role);
+    list = list.slice().sort((a, b) => a.difficulty - b.difficulty);
+    let html = h4(role ? role + '干员怎么选' : '干员怎么选') +
+      p('新手先练一个「能活下来」的干员，再补团队需求。<span class="hl">上手难度低</span>的优先。') +
+      (list.length ? miniCards(list.slice(0, 6).map((o) => ({ act: 'open-op', id: o.id, title: o.name, sub: o.role + ' · ' + (o.tags || []).join('/') }))) : '') +
+      p('<span class="muted">组队思路：烽火地带 = 1 支援 + 1 侦察 + 1 火力；全面战场 = 突击 + 工程 + 支援。</span>');
+    if (!role) html += cta('go', null, '去干员图鉴 →', 'operators');
+    return html;
+  }
+  function weaponCatAnswer(cat) {
+    const list = DB.weapons.filter((w) => w.category && (w.category.indexOf(cat) >= 0 || cat.indexOf(w.category) >= 0));
+    if (!list.length) return weaponPickAnswer();
+    const order = { T0: 0, T1: 1, T2: 2, T3: 3 };
+    list.sort((a, b) => (order[a.tier] == null ? 9 : order[a.tier]) - (order[b.tier] == null ? 9 : order[b.tier]));
+    return h4(cat + '怎么选') +
+      p(cat + '的取舍主要看：控制（压不压得住）、射程（多远还能打）、机动（转点快不快）。') +
+      miniCards(list.slice(0, 5).map((w) => ({ act: 'open-wp', id: w.id, title: w.name, sub: (w.tier || '') + ' · ' + (w.pros[0] || '') }))) +
+      (list[0] && list[0].build ? p('<span class="hl">通用改装：</span>' + esc(list[0].build)) : '') +
+      p('<span class="muted">想按交战距离细调，去「改枪配装」自己配一套看面板。') +
+      cta('go', null, '去改枪配装 →', 'loadout');
+  }
+  function mapPickAnswer() {
+    return h4('去哪张图，取决于你想练什么') +
+      p('练撤离和搜物资：<span class="hl">零号大坝</span>（门槛低、路线清晰）。练对抗：<span class="hl">巴克什 / 航天基地</span>（战备门槛高、对抗强）。练载具和攻城：<span class="hl">全面战场</span>。') +
+      (DB.maps.length ? miniCards(DB.maps.slice(0, 6).map((m) => ({ act: 'open-map', id: m.id, title: m.name, sub: m.mode + ' · ' + (m.difficulty || '') }))) : '') +
+      p('<span class="muted">第一次进新图：先记撤离点，再记高价值点位，最后才想打架。</span>') +
+      cta('go', null, '看全部地图 →', 'maps');
+  }
+  function modePickAnswer() {
+    return h4('模式怎么选') +
+      p('想体验「搜打撤」的高压博弈 → <span class="hl">烽火地带</span>；想打大规模对抗和载具 → <span class="hl">全面战场</span>；想练枪与干员对抗 → <span class="hl">红鼠窝竞技场</span>；喜欢回合制爆破 → <span class="hl">黑潮爆破</span>；想看剧情 → <span class="hl">黑鹰坠落</span>战役。') +
+      (DB.modes.length ? miniCards(DB.modes.slice(0, 6).map((m) => ({ act: 'open-mode', id: m.id, title: m.name, sub: m.type }))) : '') +
+      cta('go', null, '看模式详情 →', 'modes');
+  }
+  function tierAnswer() {
+    const ops = DB.operators.slice().sort((a, b) => ((Number(b.modeFit['烽火']) || 0) + (Number(b.modeFit['战场']) || 0)) - ((Number(a.modeFit['烽火']) || 0) + (Number(a.modeFit['战场']) || 0))).slice(0, 5);
+    const order = { T0: 0, T1: 1, T2: 2, T3: 3 };
+    const wps = DB.weapons.slice().sort((a, b) => (order[a.tier] == null ? 9 : order[a.tier]) - (order[b.tier] == null ? 9 : order[b.tier])).slice(0, 5);
+    return h4('当前收录的强度参考') +
+      p('<span class="muted">说明：以下按「模式适配 + 上手难度」综合排序，不是官方排行，版本更新会变。</span>') +
+      (ops.length ? h4('干员') + miniCards(ops.map((o) => ({ act: 'open-op', id: o.id, title: o.name, sub: o.role + ' · 烽火 ' + (o.modeFit['烽火'] || 0) + ' / 战场 ' + (o.modeFit['战场'] || 0) }))) : '') +
+      (wps.length ? h4('武器') + miniCards(wps.map((w) => ({ act: 'open-wp', id: w.id, title: w.name, sub: w.category + ' · ' + (w.tier || '') }))) : '') +
+      p('<span class="muted">强度榜会随赛季变动；真正决定胜负的是路线、信息与压枪。</span>');
+  }
+  function loadoutAnswer() {
+    return h4('配枪三步法') +
+      numList([
+        '<b>定距离</b>：这局主要打室内还是开阔？近战堆机动，远距堆控制与射程。',
+        '<b>补短板</b>：控制低于 45 就加制退器 / 垂直握把；机动不足就换轻量枪托。',
+        '<b>留一手</b>：进楼前换手枪或切近战配件，别让一套配装吃掉所有场景。',
+      ]) +
+      p('<span class="hl">机密局配枪：</span>一把中距主力步枪（制退器 + 垂直握把 + 1.5 倍镜）+ 一把手枪，别带三把枪拖慢机动。') +
+      cta('go', null, '打开改枪配装模拟器 →', 'loadout');
+  }
+  function fixAnswer() {
+    return h4('掉线 / 卡顿 / 高延迟排查') +
+      numList(SETTINGS_TIPS.map(esc)) +
+      p('<span class="muted">如果是「进不去 / 匹配失败」，先重启客户端并检查网络；跨区玩建议加速器选就近节点。</span>');
+  }
+  function helpAnswer() {
+    return h4('我可以这样帮你') +
+      ul([
+        '<b>干员</b>：问「红狼怎么玩」「蜂医怎么奶」「露娜怎么探点」。',
+        '<b>枪械</b>：问「哪把突击步枪好用」「K437 怎么改」「近战带什么枪」。',
+        '<b>地图</b>：问「零号大坝怎么撤离」「巴克什怎么进」。',
+        '<b>经济</b>：问「怎么赚钱」「安全箱放什么」「机密门槛多少」。',
+        '<b>配装</b>：问「机密怎么配枪」，或直接打开「改枪配装」自己调。',
+      ]) +
+      p('<span class="muted">也可以直接点下面的快捷问题，或者用顶部搜索框。</span>');
+  }
+
+  const INTENTS = [
+    { id: 'economy', kw: ['赚钱', '哈夫币', '经济', '三角券', '曼德尔砖', '曼德尔', '市场', '物价', '收益', '破产', '攒钱', '交易行', '保险箱', '安全箱'] },
+    { id: 'extraction', kw: ['撤离', '拉闸', '跑刀', '带出', '入场门槛', '战备', '门槛', '缴费'] },
+    { id: 'beginner', kw: ['新手', '萌新', '入门', '刚玩', '开局', '起步', '上手', '第一把'] },
+    { id: 'loadout', kw: ['配枪', '改枪', '配装', '配件', '改装', '枪口', '握把', '后坐力', '倍镜'] },
+    { id: 'tier', kw: ['梯队', '强度', 't0', 't1', '排行', '排名', '哪个强', '最强', '版本之子', '榜单'] },
+    { id: 'weaponPick', kw: ['武器推荐', '枪械推荐', '用什么枪', '哪把枪', '哪把好', '枪推荐', '带什么枪'] },
+    { id: 'operatorPick', kw: ['干员推荐', '选哪个干员', '哪个干员', '练什么干员', '干员梯度', '干员选择'] },
+    { id: 'mapPick', kw: ['哪张图', '刷图', '去哪张', '地图推荐', '图推荐', '打哪张'] },
+    { id: 'modePick', kw: ['模式选择', '玩什么模式', '打哪个模式', '模式推荐'] },
+    { id: 'fix', kw: ['掉线', '卡顿', '延迟', 'ping', '帧率', '画质', '设置', '闪退', '进不去', '加速器'] },
+  ];
+
+  function answerFor(text) {
+    const q = String(text || '').trim();
+    const qn = normalize(q);
+    if (!qn) return helpAnswer();
+
+    // 1) 实体命中
+    const hits = findEntities(qn);
+    const compare = /怎么选|还是|对比|区别|哪个好|哪个强|vs/.test(qn);
+    if (hits.length >= 2 && compare) return compareAnswer(hits);
+    if (hits.length === 1) {
+      const h = hits[0];
+      if (h.type === 'operator') return opAnswer(h.data);
+      if (h.type === 'weapon') return wpAnswer(h.data);
+      if (h.type === 'map') return mapAnswer(h.data);
+      if (h.type === 'mode') return modeAnswer(h.data);
+    }
+    if (hits.length >= 2) return searchAnswer(q);
+
+    // 2) 打招呼 / 帮助
+    if (/^(你是|你是谁|能做什么|怎么用|使用说明|帮助|help|你好|hi|hello)/i.test(qn)) return helpAnswer();
+
+    // 3) 意图
+    const intents = INTENTS.filter((it) => it.kw.some((k) => qn.indexOf(k) >= 0));
+    if (intents.length) {
+      const id = intents[0].id;
+      if (id === 'economy') return economyAnswer();
+      if (id === 'extraction') return extractionAnswer();
+      if (id === 'beginner') return beginnerAnswer();
+      if (id === 'loadout') return loadoutAnswer();
+      if (id === 'tier') return tierAnswer();
+      if (id === 'weaponPick') return weaponPickAnswer();
+      if (id === 'operatorPick') return operatorPickAnswer();
+      if (id === 'mapPick') return mapPickAnswer();
+      if (id === 'modePick') return modePickAnswer();
+      if (id === 'fix') return fixAnswer();
+    }
+
+    // 4) 武器类别
+    const catHit = CATS.filter((c) => c.kw.some((k) => qn.indexOf(k) >= 0))[0];
+    if (catHit) return weaponCatAnswer(catHit.cat);
+
+    // 5) 干员定位
+    const roleHit = ROLES_KW.filter((r) => r.kw.some((k) => qn.indexOf(k) >= 0))[0];
+    if (roleHit) return operatorPickAnswer(roleHit.role);
+
+    // 6) 模式 / 地图关键词
+    if (/烽火|搜打撤|撤离玩法/.test(qn)) { const m = DB.modes.filter((x) => /烽火/.test(x.name))[0]; if (m) return modeAnswer(m); }
+    if (/全面战场|大战场|战场/.test(qn)) { const m = DB.modes.filter((x) => /战场/.test(x.name))[0]; if (m) return modeAnswer(m); }
+    if (/黑潮|竞技场|红鼠窝|黑鹰坠落/.test(qn)) { const m = DB.modes.filter((x) => new RegExp(x.name.slice(0, 2)).test(q))[0]; if (m) return modeAnswer(m); }
+
+    // 7) 全库检索
+    return searchAnswer(q);
+  }
+
+  /* ============================ 启动 ============================ */
+  function init() {
+    try {
+      const season = $('#seasonLabel');
+      if (season) season.textContent = SEASON + ' · 知识库就绪';
+      bindTop();
+      if (!DB.operators.length && !DB.weapons.length) {
+        $('#view').innerHTML = '<div class="view-inner"><div class="empty" style="padding:80px 20px">攻略数据未能加载。<br>请确认 data.js 与本页面在同一目录，并通过浏览器直接打开。</div></div>';
+        return;
+      }
+      if (!location.hash) location.hash = '#/home';
+      window.addEventListener('hashchange', route);
+      route();
+    } catch (err) {
+      if (window.console) console.error(err);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
